@@ -264,10 +264,13 @@ public export
   (let z2   = FinScBox.HereditaryMSet.spreadZHMSet 2
        z4   = FinScBox.HereditaryMSet.spreadZHMSet 4
        psi4 = FinScBox.HereditaryMSet.divExactPolyHMSet z4 z2
-   in (psi4 == (FinScBox.HereditaryMSet.polyX - 2) * (FinScBox.HereditaryMSet.polyX - 2)) &&
-      (FinScBox.HereditaryMSet.gohPsiFactor 2 == 4 - FinScBox.HereditaryMSet.polyX) &&
+       px   = FinScBox.HereditaryMSet.polyX
+       px2  = FinScBox.HereditaryMSet.wrapBox (FinScBox.HereditaryMSet.scalarKeyHMSet 2)
+   in (psi4 == (px - 2) * (px - 2)) &&
+      (FinScBox.HereditaryMSet.gohPsiFactor 2 == 4 - px) &&
       (z2 * psi4 == z4) &&
-      (FinScBox.HereditaryMSet.evalPolyHMSetAt z2 z2 == z4)) = True
+      (FinScBox.HereditaryMSet.evalPolyHMSetAt z2 z2 == z4) &&
+      (FinScBox.HereditaryMSet.caretHMSet z2 px2 == 4 * px2 - px2 * px2)) = True
 prfBoxCoreGohSpreadPolyAlgebra = Refl
 
 public export
