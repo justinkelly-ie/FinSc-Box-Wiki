@@ -24,6 +24,7 @@ import FinScBox
 | `SignedCoord` | `FinScBox.Interfaces` — `ZeroZ \| PosZ Nat \| NegZ Nat` | **Yes** | Canonical unique zero (`ZeroZ`); structural `Eq SignedCoord`. |
 | `Space n` | `FinScBox.Interfaces` — `Nil \| (::) SignedCoord (Space n)` | **Yes** | Length-indexed vector of `SignedCoord`; componentwise `Eq (Space n)`. |
 | `Box c k` | `FinScBox.Box` — `BoxLeaf \| BoxNode Nat (Box c k) k c (Box c k)` | **Yes** | **Recognition:** `isCanonicalBox` / `isCanonicalBoxBy` (`checkBoxBoundsBy` for non-zero weights, exact height cache, AVL balance, strict key order) + polymorphic `recognizeBy` / `toSubsetBy`. **Equality:** `structuralBoxTreeEqual` (`BoxZipper` in-order scan ignoring tree shape). |
+| `BoxZipper c k` | `FinScBox.Box` — `BZNil \| BZCons k c (Box c k) (BoxZipper c k)` | **Yes** | Unboxed left-spine stack; structural `(Eq k, Eq c) => Eq (BoxZipper c k)`. |
 | `MaxelForm a b` | `FinScBox.Box` — `GeneralForm \| SymForm \| AntisymForm \| DiagAntisymForm` | **Yes** | Finite 4-constructor symmetry family; `eqMaxelForm` / `Eq (MaxelForm a b)`. |
 | `MaxelFormTag form` | `FinScBox.Box` — singleton runtime witness for `MaxelForm` | **Yes** | Indexed singleton for known `form`; `Eq (MaxelFormTag form)`. |
 | `Maxel c a b form` | `FinScBox.Box` — `record Maxel (rawMaxelBox : Box c (a, b))` | **Yes** | **Recognition:** `isCanonicalMaxel` (`checkBoxBoundsBy` + half-storage `x <= y` or `x < y`). **Equality:** `Eq (Maxel c a b form)` on canonical half-storage. |
@@ -79,6 +80,7 @@ public export
       isCanonicalDualChannels dc &&
       (interactChannels dc == smp) &&
       (viewAsAntiBox smp == viewAsAntiBox smp) &&
+      (pushLeftBox bOrder1 BZNil == pushLeftBox bOrder1 BZNil) &&
       not (s1 == s2)) = True
 prfBoxSterlingSuite = Refl
 ```

@@ -246,15 +246,7 @@ prfBoxCoreConsolidatedAlgebra = Refl
 
 public export
 runPaceCycle : Nat -> BoxInt -> BoxInt -> BoxInt -> (Nat, Nat, BoxInt)
-runPaceCycle n budget load initBal = go n initBal 0 0
-  where
-    go : Nat -> BoxInt -> Nat -> Nat -> (Nat, Nat, BoxInt)
-    go Z bal y s = (y, s, bal)
-    go (S k) bal y s =
-      case paceStreamStep budget load bal of
-        (StreamYield (), nxt) => go k nxt (S y) s
-        (StreamSkip,     nxt) => go k nxt y (S s)
-        (StreamDone,     nxt) => go k nxt y s
+runPaceCycle = paceStreamSteps
 
 public export
 0 prfBoxCorePaceStreamLaws :

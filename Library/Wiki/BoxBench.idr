@@ -20,7 +20,7 @@ formatMs us =
   let ms = us `div` 1000
       fr = (us `mod` 1000) `div` 10
       pad = if fr < 10 then "0" else ""
-  in show ms ++ "." ++ pad ++ show fr ++ " ms"
+  in renderInteger ms ++ "." ++ pad ++ renderInteger fr ++ " ms"
 
 covering
 benchOp : String -> Nat -> (() -> BoxInt) -> IO ()
@@ -32,7 +32,7 @@ benchOp label iters fn = do
   let us = elapsedUs t0 t1
       perIter = if iters == 0 then 0 else us `div` cast iters
   putStrLn ("  " ++ label ++ " | total=" ++ formatMs us ++
-            " (" ++ show iters ++ "x, " ++ show perIter ++ " us/iter, chk=" ++ show acc ++ ")")
+            " (" ++ show iters ++ "x, " ++ renderInteger perIter ++ " us/iter, chk=" ++ show acc ++ ")")
   where
     loop : Nat -> BoxInt -> BoxInt
     loop Z     s = s
@@ -128,17 +128,13 @@ mkSparseGeneralNat n = go n emptyMaxel
 
 stencilSpace2 : Box BoxInt (Space 2)
 stencilSpace2 =
-  addAtKeyBox [0, -1] 1 $
-  addAtKeyBox [0, 1]  1 $
-  addAtKeyBox [-1, 0] 1 $
-  singletonBox [1, 0] (MkBoxInt 1)
+  unitStencilBox (unitSpace {n = 2})
+    (setBox (FS FZ) OneBit (singletonBox (the (Fin 2) FZ) OneBit))
 
 stencilPure2 : Box BoxInt PureMultiset
 stencilPure2 =
-  addAtKeyBox (mkSiteMSet2 0 (-1)) 1 $
-  addAtKeyBox (mkSiteMSet2 0 1)    1 $
-  addAtKeyBox (mkSiteMSet2 (-1) 0) 1 $
-  singletonBox (mkSiteMSet2 1 0) (MkBoxInt 1)
+  unitStencilBox wrapBox
+    (setBox (scalarKeyHMSet 2) OneBit (singletonBox (scalarKeyHMSet 1) OneBit))
 
 --------------------------------------------------------------------------------
 -- RUNNER
