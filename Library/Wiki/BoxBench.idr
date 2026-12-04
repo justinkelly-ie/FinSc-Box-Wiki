@@ -91,7 +91,7 @@ mkSymLatticeSpace2 w h = goW w BoxLeaf
           px = the (Space 2) [x + 1, yy]
           py = the (Space 2) [x, yy + 1]
           v  = MkBoxInt ((cast xn + cast y + 3) * 100)
-      in goH xn x y (setSymEdge p0 py v (setSymEdge p0 px v (setSymEdge p0 p0 (v * 2) acc)))
+      in goH xn x y (setMirroredEdge id p0 py v (setMirroredEdge id p0 px v (setMirroredEdge id p0 p0 (v * 2) acc)))
 
     goW : Nat -> Box (Box BoxInt (Space 2)) (Space 2) -> Box (Box BoxInt (Space 2)) (Space 2)
     goW Z     acc = acc
@@ -108,7 +108,7 @@ mkSymLatticePure2 w h = goW w BoxLeaf
           px = mkSiteMSet2 (x + 1) yy
           py = mkSiteMSet2 x (yy + 1)
           v  = MkBoxInt ((cast xn + cast y + 3) * 100)
-      in goH xn x y (setSymEdge p0 py v (setSymEdge p0 px v (setSymEdge p0 p0 (v * 2) acc)))
+      in goH xn x y (setMirroredEdge id p0 py v (setMirroredEdge id p0 px v (setMirroredEdge id p0 p0 (v * 2) acc)))
 
     goW : Nat -> Box (Box BoxInt PureMultiset) PureMultiset -> Box (Box BoxInt PureMultiset) PureMultiset
     goW Z     acc = acc

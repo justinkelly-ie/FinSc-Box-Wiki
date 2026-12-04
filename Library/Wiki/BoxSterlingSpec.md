@@ -53,7 +53,7 @@ public export
        bOrder1 = setBox 2 5 (setBox 1 3 (setBox 3 7 BoxLeaf))
        bOrder2 : Box BoxInt Nat
        bOrder2 = setBox 3 7 (setBox 1 3 (setBox 2 5 BoxLeaf))
-       mGood   = setAntisymEdge (the Nat 3) 1 (MkBoxInt 9) BoxLeaf
+       mGood   = setMirroredEdge negWeight (the Nat 3) 1 (MkBoxInt 9) BoxLeaf
        mBad    = the (Box (Box BoxInt Nat) Nat)
                    (singletonBox (the Nat 3) (BoxNode 1 BoxLeaf (the Nat 1) (MkBoxInt 0) BoxLeaf))
        qtGood  = pythGeneratorTriple 7

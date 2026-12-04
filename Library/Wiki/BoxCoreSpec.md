@@ -104,7 +104,7 @@ prfBoxCoreIntegralDivMod = Refl
 
 public export
 0 prfBoxCoreAntisymEdgeZeroSum :
-  (let e = FinScBox.Box.setAntisymEdge (the (Space 1) [1]) [2] (MkBoxInt 9) BoxLeaf
+  (let e = FinScBox.Box.setMirroredEdge negWeight (the (Space 1) [1]) [2] (MkBoxInt 9) BoxLeaf
    in (FinScBox.Box.totalMassBox (FinScBox.Box.contractRNested e) == MkBoxInt 0) &&
       FinScBox.Box.isAntisymNested e) = True
 prfBoxCoreAntisymEdgeZeroSum = Refl
@@ -170,11 +170,11 @@ checkNestedShiftAndPart =
       b     = the (Space 2) [1, 0]
       axes2 = the (Box MultisetBit (Fin 2)) (setBox (FS FZ) OneBit (singletonBox FZ OneBit))
       st    = the (Box BoxInt (Space 2)) (unitStencilBox (unitSpace {n = 2}) axes2)
-      ae    = setAntisymEdge b a (MkBoxInt 7) BoxLeaf
+      ae    = setMirroredEdge negWeight b a (MkBoxInt 7) BoxLeaf
       sq    = ae .*. ae
       sp    = shiftConvolveNested sq st
       dg    = diagEmbedNested (singletonBox a (MkBoxInt 5))
-      da    = setAntisymEdge a a (MkBoxInt 5) (setAntisymEdge b a (MkBoxInt 7) BoxLeaf)
+      da    = setMirroredEdge negWeight a a (MkBoxInt 5) (setMirroredEdge negWeight b a (MkBoxInt 7) BoxLeaf)
       daSt  = shiftConvolveNested da st
       daPar = partitionDiagOffNested da
   in (lookupNestedBox b a ae == MkBoxInt 7) &&
@@ -212,9 +212,9 @@ checkNestedLinearAndPart =
   let a     = the (Space 2) [0, 0]
       b     = the (Space 2) [1, 0]
       c     = the (Space 2) [0, 1]
-      ae    = setAntisymEdge b a (MkBoxInt 7) BoxLeaf
+      ae    = setMirroredEdge negWeight b a (MkBoxInt 7) BoxLeaf
       dg    = diagEmbedNested (singletonBox a (MkBoxInt 5))
-      sy    = dg <+> setSymEdge b a (MkBoxInt 3) BoxLeaf
+      sy    = dg <+> setMirroredEdge id b a (MkBoxInt 3) BoxLeaf
       syA   = sy .*. ae
       pB    = addAtKeyBox b (MkBoxInt 2) (singletonBox a (MkBoxInt 1))
       sB    = singletonBox a (MkBoxInt 1)
@@ -364,8 +364,8 @@ public export
        g7     = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        a      = (ZeroZ, ZeroZ)
        b      = (PosZ 0, ZeroZ)
-       mDa    = FinScBox.Box.setAntisymEdge a a (MkBoxInt 6)
-                  (FinScBox.Box.setAntisymEdge b a (MkBoxInt 8) BoxLeaf)
+       mDa    = FinScBox.Box.setMirroredEdge FinScBox.Interfaces.negWeight a a (MkBoxInt 6)
+                  (FinScBox.Box.setMirroredEdge FinScBox.Interfaces.negWeight b a (MkBoxInt 8) BoxLeaf)
        mOff   = FinScBox.Box.offDiagNested mDa
        mClp   = FinScBox.Box.mapPruneNestedBox
                   (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w) mDa
@@ -389,7 +389,7 @@ public export
   (let k1  = FinScBox.HereditaryMSet.scalarKeyHMSet 1
        nk1 = FinScBox.HereditaryMSet.negHMSet k1
        smp = FinScBox.BlackRedZoom.sampleUnitPairMSet
-       mOk = FinScBox.Box.setSymEdge (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
+       mOk = FinScBox.Box.setMirroredEdge id (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
        mBd = the (Box (Box BoxInt Nat) Nat)
                (FinScBox.Box.singletonBox (the Nat 2)
                   (BoxNode 1 BoxLeaf (the Nat 1) (MkBoxInt 0) BoxLeaf))
