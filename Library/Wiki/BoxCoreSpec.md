@@ -1,7 +1,7 @@
 # FinSc-Box Core Literate Specification
 
 This literate specification tests the pure, minimal foundation of **FinSc-Box**:
-the height-cached AVL tree `Box c k`, `HereditaryMSet c`, `Maxel` half-storage, streaming peel-work views, and conservative quadratic exchanges.
+the height-cached AVL tree `Box v k`, arbitrary parent-child nested `Box (Box v b) a` operators, `HereditaryMSet c`, streaming peel-work views, and conservative quadratic exchanges.
 
 ```idris
 module Wiki.BoxCoreSpec
@@ -104,9 +104,9 @@ prfBoxCoreIntegralDivMod = Refl
 
 public export
 0 prfBoxCoreAntisymEdgeZeroSum :
-  (let e = FinScBox.Box.singletonMaxelEdge {form = AntisymForm} (the (Space 1) [1]) [2] (MkBoxInt 9)
-   in (FinScBox.Box.sumStoredMaxel (FinScBox.Box.toGeneralMaxel e) == MkBoxInt 0) &&
-      FinScBox.Box.isAntisymMaxel e) = True
+  (let e = FinScBox.Box.setAntisymEdge (the (Space 1) [1]) [2] (MkBoxInt 9) BoxLeaf
+   in (FinScBox.Box.totalMassBox (FinScBox.Box.contractRNested e) == MkBoxInt 0) &&
+      FinScBox.Box.isAntisymNested e) = True
 prfBoxCoreAntisymEdgeZeroSum = Refl
 
 public export
@@ -141,16 +141,18 @@ public export
 prfBoxCoreRdivPosBox = Refl
 
 public export
-0 prfBoxCoreActMaxelR :
-  (let m = the (Maxel BoxInt (Fin 2) (Fin 2) GeneralForm)
-             (FinScBox.Box.singletonMaxelEdge FZ FZ (MkBoxInt 2) <+>
-              FinScBox.Box.singletonMaxelEdge FZ (FS FZ) (MkBoxInt (-3)) <+>
-              FinScBox.Box.singletonMaxelEdge (FS FZ) FZ (MkBoxInt 5))
+0 prfBoxCoreActNestedR :
+  (let m = the (Box (Box BoxInt (Fin 2)) (Fin 2))
+             (FinScBox.Box.fromListNestedBox
+                [ (FZ, FZ, MkBoxInt 2)
+                , (FZ, FS FZ, MkBoxInt (-3))
+                , (FS FZ, FZ, MkBoxInt 5)
+                ])
        v = the (Box BoxInt (Fin 2)) (FinScBox.Box.setBox (FS FZ) (MkBoxInt 4) (FinScBox.Box.singletonBox FZ (MkBoxInt 10)))
-       r = FinScBox.Box.actMaxelR m v
+       r = FinScBox.Box.actNestedR m v
    in (FinScBox.Box.lookupBox FZ r == MkBoxInt 8) &&
       (FinScBox.Box.lookupBox (FS FZ) r == MkBoxInt 50)) = True
-prfBoxCoreActMaxelR = Refl
+prfBoxCoreActNestedR = Refl
 
 public export
 0 prfBoxCoreExchangeQuadraticSymmetry :
@@ -162,74 +164,112 @@ public export
 prfBoxCoreExchangeQuadraticSymmetry = Refl
 
 public export
-0 prfBoxCoreMaxelHalfStorage :
-  (let a     = the (Space 2) [0, 0]
-       b     = the (Space 2) [1, 0]
-       c     = the (Space 2) [0, 1]
-       axes2 = the (Box MultisetBit (Fin 2)) (FinScBox.Box.setBox (FS FZ) OneBit (FinScBox.Box.singletonBox FZ OneBit))
-       ae    = FinScBox.Box.singletonMaxelEdge {form = AntisymForm} b a (MkBoxInt 7)
-       sq    = ae .*. ae
-       st    = the (Box BoxInt (Space 2)) (FinScBox.Box.unitStencilBox (unitSpace {n = 2}) axes2)
-       sp    = FinScBox.Box.shiftConvolveMaxel sq st
-       dg    = FinScBox.Box.diagEmbedMaxel (FinScBox.Box.singletonBox a (MkBoxInt 5))
-       sy    = dg <+> FinScBox.Box.singletonMaxelEdge b a (MkBoxInt 3)
-       syA   = sy .*. ae
-       gn    = FinScBox.Box.toGeneralMaxel sy .*. ae
-       da    = FinScBox.Box.singletonMaxelEdge {form = DiagAntisymForm} a a (MkBoxInt 5) <+>
-               FinScBox.Box.singletonMaxelEdge b a (MkBoxInt 7)
-       daSt  = FinScBox.Box.shiftConvolveMaxel da st
-       pB    = FinScBox.Box.addAtKeyBox b (MkBoxInt 2) (FinScBox.Box.singletonBox a (MkBoxInt 1))
-       sB    = FinScBox.Box.singletonBox a (MkBoxInt 1)
-       bx    = FinScBox.Box.singletonBox b (MkBoxInt 4)
-       hm    = FinScBox.HereditaryMSet.scalarKeyHMSet 3
-       (pY, pN) = FinScBox.Box.partitionBox (== a) pB
-   in (FinScBox.Box.lookupMaxel b a ae == MkBoxInt 7) &&
-      (FinScBox.Box.lookupMaxel a b ae == MkBoxInt (-7)) &&
-      (FinScBox.Box.maxelNodeCount ae == 1) &&
-      (FinScBox.Box.traceMaxel ae == MkBoxInt 0) &&
-      (FinScBox.Box.transposeMaxel ae == FinScBox.Interfaces.negM ae) &&
-      (FinScBox.Box.lookupMaxel a b sq == MkBoxInt 49) &&
-      (FinScBox.Box.lookupMaxel b a sq == MkBoxInt 49) &&
-      (FinScBox.Box.maxelNodeCount sq == 1) &&
-      (FinScBox.Box.transposeMaxel sq == sq) &&
-      FinScBox.Box.isSymMaxel sq &&
-      (FinScBox.Box.maxelNodeCount sp == 4) &&
-      (FinScBox.Box.lookupMaxel b (the (Space 2) [2, 0]) sp == MkBoxInt 49) &&
-      (FinScBox.Box.traceMaxel dg == MkBoxInt 5) &&
-      ((sy <.> sy) == (FinScBox.Box.toGeneralMaxel sy <.> FinScBox.Box.toGeneralMaxel sy)) &&
-      ((ae <.> ae) == (FinScBox.Box.toGeneralMaxel ae <.> FinScBox.Box.toGeneralMaxel ae)) &&
-      (FinScBox.Box.toGeneralMaxel syA == gn) &&
-      (FinScBox.Box.lookupMaxel b a syA == MkBoxInt 21) &&
-      (FinScBox.Box.lookupMaxel a b syA == MkBoxInt (-21)) &&
-      ((FinScBox.Interfaces.scaleM (MkBoxInt 2) sy <.> sy) == MkBoxInt 86) &&
-      ((FinScBox.Interfaces.subM sy sy == FinScBox.Interfaces.zeroM)) &&
-      ((FinScBox.Interfaces.addM bx (FinScBox.Interfaces.negM bx) == FinScBox.Interfaces.zeroM)) &&
-      ((bx <.> bx) == MkBoxInt 16) &&
-      ((hm <.> hm) == MkBoxInt 9) &&
-      (FinScBox.Interfaces.subM (FinScBox.Interfaces.addM hm hm) hm == hm) &&
-      ((sy <.> FinScBox.Box.singletonMaxelEdge c a (MkBoxInt 1)) == MkBoxInt 0) &&
-      (FinScBox.Box.lookupMaxel a a da == MkBoxInt 5) &&
-      (FinScBox.Box.lookupMaxel b a da == MkBoxInt 7) &&
-      (FinScBox.Box.lookupMaxel a b da == MkBoxInt (-7)) &&
-      (FinScBox.Box.traceMaxel da == MkBoxInt 5) &&
-      (FinScBox.Box.maxelNodeCount da == 2) &&
-      (FinScBox.Box.transposeMaxel (FinScBox.Box.transposeMaxel da) == da) &&
-      (FinScBox.Box.toGeneralMaxel (FinScBox.Box.transposeMaxel da) ==
-         FinScBox.Box.transposeMaxel (FinScBox.Box.toGeneralMaxel da)) &&
-      ((da <.> da) == MkBoxInt 123) &&
-      ((da <.> da) == (FinScBox.Box.toGeneralMaxel da <.> FinScBox.Box.toGeneralMaxel da)) &&
-      (FinScBox.Box.toGeneralMaxel (da .*. da) == (FinScBox.Box.toGeneralMaxel da .*. FinScBox.Box.toGeneralMaxel da)) &&
-      (FinScBox.Box.toGeneralMaxel (sy .*. da) == (FinScBox.Box.toGeneralMaxel sy .*. FinScBox.Box.toGeneralMaxel da)) &&
-      (FinScBox.Box.toGeneralMaxel (ae .*. da) == (FinScBox.Box.toGeneralMaxel ae .*. FinScBox.Box.toGeneralMaxel da)) &&
-      (FinScBox.Box.maxelNodeCount daSt == 8) &&
-      (FinScBox.Box.lookupMaxel b b daSt == MkBoxInt 5) &&
-      (FinScBox.Box.lookupMaxel b (the (Space 2) [2, 0]) daSt == MkBoxInt (-7)) &&
-      (FinScBox.Box.diagBox da == FinScBox.Box.singletonBox a (MkBoxInt 5)) &&
-      (pY == sB) &&
-      (FinScBox.Box.maskOutBox sB pB == pN) &&
-      (FinScBox.Box.maskByBox pB sB == sB) &&
-      (FinScBox.Box.supportBox pB == FinScBox.Box.setBox b (MkBoxInt 1) sB)) = True
-prfBoxCoreMaxelHalfStorage = Refl
+checkNestedShiftAndPart : Bool
+checkNestedShiftAndPart =
+  let a     = the (Space 2) [0, 0]
+      b     = the (Space 2) [1, 0]
+      axes2 = the (Box MultisetBit (Fin 2)) (setBox (FS FZ) OneBit (singletonBox FZ OneBit))
+      st    = the (Box BoxInt (Space 2)) (unitStencilBox (unitSpace {n = 2}) axes2)
+      ae    = setAntisymEdge b a (MkBoxInt 7) BoxLeaf
+      sq    = ae .*. ae
+      sp    = shiftConvolveNested sq st
+      dg    = diagEmbedNested (singletonBox a (MkBoxInt 5))
+      da    = setAntisymEdge a a (MkBoxInt 5) (setAntisymEdge b a (MkBoxInt 7) BoxLeaf)
+      daSt  = shiftConvolveNested da st
+      daPar = partitionDiagOffNested da
+  in (lookupNestedBox b a ae == MkBoxInt 7) &&
+     (lookupNestedBox a b ae == MkBoxInt (-7)) &&
+     (nestedNodeCount ae == 2) &&
+     (traceNested ae == MkBoxInt 0) &&
+     (transposeNested ae == negM ae) &&
+     isAntisymNested ae &&
+     (lookupNestedBox a b sq == MkBoxInt 49) &&
+     (lookupNestedBox b a sq == MkBoxInt 49) &&
+     (nestedNodeCount sq == 2) &&
+     (transposeNested sq == sq) &&
+     isSymNested sq &&
+     (nestedNodeCount sp == 8) &&
+     (lookupNestedBox b (the (Space 2) [2, 0]) sp == MkBoxInt 49) &&
+     (traceNested dg == MkBoxInt 5) &&
+     (lookupNestedBox a a da == MkBoxInt 5) &&
+     (lookupNestedBox b a da == MkBoxInt 7) &&
+     (lookupNestedBox a b da == MkBoxInt (-7)) &&
+     (traceNested da == MkBoxInt 5) &&
+     (nestedNodeCount da == 3) &&
+     (transposeNested (transposeNested da) == da) &&
+     ((da <.> da) == MkBoxInt 123) &&
+     (fst daPar == dg) &&
+     (snd daPar == ae) &&
+     (fst daPar <+> snd daPar == da) &&
+     (nestedNodeCount daSt == 12) &&
+     (lookupNestedBox b b daSt == MkBoxInt 5) &&
+     (lookupNestedBox b (the (Space 2) [2, 0]) daSt == MkBoxInt (-7)) &&
+     (diagNested da == singletonBox a (MkBoxInt 5))
+
+public export
+checkNestedLinearAndPart : Bool
+checkNestedLinearAndPart =
+  let a     = the (Space 2) [0, 0]
+      b     = the (Space 2) [1, 0]
+      c     = the (Space 2) [0, 1]
+      ae    = setAntisymEdge b a (MkBoxInt 7) BoxLeaf
+      dg    = diagEmbedNested (singletonBox a (MkBoxInt 5))
+      sy    = dg <+> setSymEdge b a (MkBoxInt 3) BoxLeaf
+      syA   = sy .*. ae
+      pB    = addAtKeyBox b (MkBoxInt 2) (singletonBox a (MkBoxInt 1))
+      sB    = singletonBox a (MkBoxInt 1)
+      bx    = singletonBox b (MkBoxInt 4)
+      hm    = scalarKeyHMSet 3
+      pPart = partitionBox (== a) pB
+  in (lookupNestedBox b a syA == MkBoxInt 21) &&
+     (lookupNestedBox a b syA == MkBoxInt (-21)) &&
+     isAntisymNested syA &&
+     ((scaleM (MkBoxInt 2) sy <.> sy) == MkBoxInt 86) &&
+     (subM sy sy == zeroM) &&
+     (addM bx (negM bx) == zeroM) &&
+     ((bx <.> bx) == MkBoxInt 16) &&
+     ((hm <.> hm) == MkBoxInt 9) &&
+     (subM (addM hm hm) hm == hm) &&
+     ((sy <.> singletonNestedBox c a (MkBoxInt 1)) == MkBoxInt 0) &&
+     (fst pPart == sB) &&
+     (maskOutBox sB pB == snd pPart) &&
+     (maskByBox pB sB == sB) &&
+     (supportBox pB == setBox b (MkBoxInt 1) sB)
+
+public export
+checkNestedCaretAndDihedron : Bool
+checkNestedCaretAndDihedron =
+  let k1    = polyX
+      k2    = wrapBox (scalarKeyHMSet 2)
+      vP    = polyX
+      vM    = scaleChildrenHMSet (-1) vP
+      lcNu  = caretNestedHMSet (wrapBox (polyX + polyX)) (wrapBox (polyX - polyX))
+      lcTm  = caretNestedHMSet (wrapBox (3 * polyX)) (wrapBox polyX)
+      f0    = the (Fin 2) FZ
+      f1    = the (Fin 2) (FS FZ)
+      m2    = the (Box (Box BoxInt (Fin 2)) (Fin 2))
+                (fromListNestedBox [(f0, f0, 3), (f0, f1, 2), (f1, f0, -5), (f1, f1, 7)])
+      m2Off = snd (partitionDiagOffNested m2)
+      m2Sq  = composeNested m2Off m2Off
+  in (k1 >< k2 /= k2 >< k1) &&
+     (vP * vM == 1) &&
+     (fst lcNu == 1) &&
+     (snd lcNu == emptyHMSet) &&
+     (fst lcTm == emptyHMSet) &&
+     (snd lcTm == wrapBox (3 * polyX * polyX)) &&
+     (snd (partitionDiagOffNested m2Sq) == BoxLeaf)
+
+public export
+0 prfBoxCoreNestedShiftAndPart : Wiki.BoxCoreSpec.checkNestedShiftAndPart = True
+prfBoxCoreNestedShiftAndPart = Refl
+
+public export
+0 prfBoxCoreNestedLinearAndPart : Wiki.BoxCoreSpec.checkNestedLinearAndPart = True
+prfBoxCoreNestedLinearAndPart = Refl
+
+public export
+0 prfBoxCoreNestedCaretAndDihedron : Wiki.BoxCoreSpec.checkNestedCaretAndDihedron = True
+prfBoxCoreNestedCaretAndDihedron = Refl
 
 public export
 0 prfBoxCoreConsolidatedAlgebra :
@@ -311,10 +351,11 @@ public export
        g7     = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        a      = (ZeroZ, ZeroZ)
        b      = (PosZ 0, ZeroZ)
-       mDa    = FinScBox.Box.singletonMaxelEdge {form = DiagAntisymForm} a a (MkBoxInt 6) <+>
-                FinScBox.Box.singletonMaxelEdge b a (MkBoxInt 8)
-       mOff   = FinScBox.Box.offDiagMaxel mDa
-       mClp   = FinScBox.Box.mapPruneMaxel (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w) mDa
+       mDa    = FinScBox.Box.setAntisymEdge a a (MkBoxInt 6)
+                  (FinScBox.Box.setAntisymEdge b a (MkBoxInt 8) BoxLeaf)
+       mOff   = FinScBox.Box.offDiagNested mDa
+       mClp   = FinScBox.Box.mapPruneBox
+                  (FinScBox.Box.mapPruneBox (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w)) mDa
        v3     = the (Space 3) [3, -2, 1]
    in ((sbPos <+> sbNeg) == FinScBox.HereditaryMSet.emptyHMSet) &&
       (snd (FinScBox.Views.streamMergeWorkHMSet sbPos sbNeg) == MkStreamWorkReport 2 1 0) &&
@@ -323,9 +364,9 @@ public export
       (FinScBox.Views.fastPeelWorkHMSet mbRel == (FinScBox.Views.streamPeelWorkHMSet mbRel).workSteps) &&
       ((neutral <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 1 (MkBoxInt 7)) &&
       ((g7 <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 2 (MkBoxInt 7)) &&
-      FinScBox.Box.isAntisymMaxel mOff &&
+      FinScBox.Box.isAntisymNested mOff &&
       (mClp == mOff) &&
-      (FinScBox.Box.sumStoredMaxel mOff == MkBoxInt (-8)) &&
+      (FinScBox.Box.lookupNestedBox a b mOff == MkBoxInt (-8)) &&
       ((FinScBox.Interfaces.combine v3 (FinScBox.Interfaces.inverse v3)) == FinScBox.Interfaces.origin {k = Space 3}) &&
       (FinScBox.Interfaces.indexSpace (FS FZ) (FinScBox.Interfaces.unitSpace {n = 3} (FS FZ)) == PosZ 0)) = True
 prfCarrierBitsAndQuadraticMonoid = Refl
@@ -335,13 +376,15 @@ public export
   (let k1  = FinScBox.HereditaryMSet.scalarKeyHMSet 1
        nk1 = FinScBox.HereditaryMSet.negHMSet k1
        smp = FinScBox.BlackRedZoom.sampleUnitPairMSet
-       mOk = FinScBox.Box.singletonMaxelEdge {form = SymForm} (the Nat 2) (the Nat 1) (MkBoxInt 5)
-       mBd = MkMaxel {form = SymForm} (FinScBox.Box.singletonBox (the Nat 2, the Nat 1) (MkBoxInt 5))
+       mOk = FinScBox.Box.setSymEdge (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
+       mBd = the (Box (Box BoxInt Nat) Nat)
+               (FinScBox.Box.singletonBox (the Nat 2)
+                  (BoxNode 1 BoxLeaf (the Nat 1) (MkBoxInt 0) BoxLeaf))
        g7  = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        tBd = MkQuadraticTriple 1 2 3
        dc  = FinScBox.Views.splitChannels smp
-   in FinScBox.Box.isCanonicalMaxel mOk &&
-      not (FinScBox.Box.isCanonicalMaxel mBd) &&
+   in FinScBox.Box.isCanonicalNestedBox mOk &&
+      not (FinScBox.Box.isCanonicalNestedBox mBd) &&
       FinScBox.QuadraticExchange.isQuadraticTriple g7 &&
       not (FinScBox.QuadraticExchange.isQuadraticTriple tBd) &&
       (FinScBox.Views.viewAsAntiBox k1 == FinScBox.Views.viewAsAntiBox k1) &&
@@ -349,9 +392,7 @@ public export
       FinScBox.Views.isCanonicalDualChannels dc &&
       (FinScBox.HereditaryMSet.collectSupportStats
          (the (Box BoxInt PureMultiset) (FinScBox.Box.singletonBox FinScBox.HereditaryMSet.emptyHMSet (MkBoxInt 3)))
-       == MkSupportStats 1 3 0) &&
-      (the (MaxelForm Nat Nat) GeneralForm == GeneralForm) &&
-      not (the (MaxelForm Nat Nat) SymForm == AntisymForm)) = True
+       == MkSupportStats 1 3 0)) = True
 prfSterlingBoxCompliance = Refl
 ```
 

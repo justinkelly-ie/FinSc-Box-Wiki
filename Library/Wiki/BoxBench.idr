@@ -7,7 +7,7 @@ import FinScBox
 %default total
 
 --------------------------------------------------------------------------------
--- MONOTONIC NANOSECOND BENCHMARK HARNESS FOR `Box`, `Maxel`, & `HereditaryMSet`
+-- MONOTONIC NANOSECOND BENCHMARK HARNESS FOR `Box` / NESTED `Box` & `HereditaryMSet`
 --------------------------------------------------------------------------------
 
 elapsedUs : Clock Monotonic -> Clock Monotonic -> Integer
@@ -80,10 +80,10 @@ mkGridSpace2 w h = goW w BoxLeaf
     goW Z     acc = acc
     goW (S x) acc = goW x (goH x (natCoord x) h acc)
 
-mkSymLatticeSpace2 : Nat -> Nat -> Maxel BoxInt (Space 2) (Space 2) SymForm
-mkSymLatticeSpace2 w h = goW w emptyMaxel
+mkSymLatticeSpace2 : Nat -> Nat -> Box (Box BoxInt (Space 2)) (Space 2)
+mkSymLatticeSpace2 w h = goW w BoxLeaf
   where
-    goH : Nat -> SignedCoord -> Nat -> Maxel BoxInt (Space 2) (Space 2) SymForm -> Maxel BoxInt (Space 2) (Space 2) SymForm
+    goH : Nat -> SignedCoord -> Nat -> Box (Box BoxInt (Space 2)) (Space 2) -> Box (Box BoxInt (Space 2)) (Space 2)
     goH _ _ Z     acc = acc
     goH xn x (S y) acc =
       let yy = natCoord y
@@ -91,16 +91,16 @@ mkSymLatticeSpace2 w h = goW w emptyMaxel
           px = the (Space 2) [x + 1, yy]
           py = the (Space 2) [x, yy + 1]
           v  = MkBoxInt ((cast xn + cast y + 3) * 100)
-      in goH xn x y (setMaxelEdge p0 py v (setMaxelEdge p0 px v (setMaxelEdge p0 p0 (v * 2) acc)))
+      in goH xn x y (setSymEdge p0 py v (setSymEdge p0 px v (setSymEdge p0 p0 (v * 2) acc)))
 
-    goW : Nat -> Maxel BoxInt (Space 2) (Space 2) SymForm -> Maxel BoxInt (Space 2) (Space 2) SymForm
+    goW : Nat -> Box (Box BoxInt (Space 2)) (Space 2) -> Box (Box BoxInt (Space 2)) (Space 2)
     goW Z     acc = acc
     goW (S x) acc = goW x (goH x (natCoord x) h acc)
 
-mkSymLatticePure2 : Nat -> Nat -> Maxel BoxInt PureMultiset PureMultiset SymForm
-mkSymLatticePure2 w h = goW w emptyMaxel
+mkSymLatticePure2 : Nat -> Nat -> Box (Box BoxInt PureMultiset) PureMultiset
+mkSymLatticePure2 w h = goW w BoxLeaf
   where
-    goH : Nat -> SignedCoord -> Nat -> Maxel BoxInt PureMultiset PureMultiset SymForm -> Maxel BoxInt PureMultiset PureMultiset SymForm
+    goH : Nat -> SignedCoord -> Nat -> Box (Box BoxInt PureMultiset) PureMultiset -> Box (Box BoxInt PureMultiset) PureMultiset
     goH _ _ Z     acc = acc
     goH xn x (S y) acc =
       let yy = natCoord y
@@ -108,22 +108,22 @@ mkSymLatticePure2 w h = goW w emptyMaxel
           px = mkSiteMSet2 (x + 1) yy
           py = mkSiteMSet2 x (yy + 1)
           v  = MkBoxInt ((cast xn + cast y + 3) * 100)
-      in goH xn x y (setMaxelEdge p0 py v (setMaxelEdge p0 px v (setMaxelEdge p0 p0 (v * 2) acc)))
+      in goH xn x y (setSymEdge p0 py v (setSymEdge p0 px v (setSymEdge p0 p0 (v * 2) acc)))
 
-    goW : Nat -> Maxel BoxInt PureMultiset PureMultiset SymForm -> Maxel BoxInt PureMultiset PureMultiset SymForm
+    goW : Nat -> Box (Box BoxInt PureMultiset) PureMultiset -> Box (Box BoxInt PureMultiset) PureMultiset
     goW Z     acc = acc
     goW (S x) acc = goW x (goH x (natCoord x) h acc)
 
-mkSparseGeneralNat : Nat -> Maxel BoxInt Nat Nat GeneralForm
-mkSparseGeneralNat n = go n emptyMaxel
+mkSparseGeneralNat : Nat -> Box (Box BoxInt Nat) Nat
+mkSparseGeneralNat n = go n BoxLeaf
   where
-    go : Nat -> Maxel BoxInt Nat Nat GeneralForm -> Maxel BoxInt Nat Nat GeneralForm
+    go : Nat -> Box (Box BoxInt Nat) Nat -> Box (Box BoxInt Nat) Nat
     go Z     acc = acc
     go (S k) acc =
-      let m1 = setMaxelEdge k k (MkBoxInt 2) acc
-          m2 = setMaxelEdge k (S k) (MkBoxInt 1) m1
-          m3 = setMaxelEdge (S k) k (MkBoxInt (-1)) m2
-          m4 = setMaxelEdge k (k + 2) (MkBoxInt 3) m3
+      let m1 = setNestedBox k k (MkBoxInt 2) acc
+          m2 = setNestedBox k (S k) (MkBoxInt 1) m1
+          m3 = setNestedBox (S k) k (MkBoxInt (-1)) m2
+          m4 = setNestedBox k (k + 2) (MkBoxInt 3) m3
       in go k m4
 
 stencilSpace2 : Box BoxInt (Space 2)
@@ -145,15 +145,15 @@ covering
 runBoxBenchmarks : IO ()
 runBoxBenchmarks = do
   putStrLn "================================================================"
-  putStrLn "  FINSC-BOX MICROBENCHMARK SUITE (Box / Maxel / HereditaryMSet) "
+  putStrLn " FINSC-BOX MICROBENCHMARK SUITE (Nested Box & HereditaryMSet)   "
   putStrLn "================================================================"
   let bSpA   = mkGridSpace2 25 25              -- 625 entries (Space 2)
       bSpB   = mapBox (\p => combine p [3, 3]) bSpA
       bPmA   = mkGridPure2 20 20               -- 400 entries (PureMultiset)
       bPmB   = mapBox (\p => combine p (mkSiteMSet2 3 3)) bPmA
-      mSpSym = mkSymLatticeSpace2 15 15        -- ~675 entries (SymForm Space 2)
-      mPmSym = mkSymLatticePure2 10 10         -- ~300 entries (SymForm PureMultiset)
-      mGen80 = mkSparseGeneralNat 80           -- ~320 entries (80x80 banded GeneralForm)
+      mSpSym = mkSymLatticeSpace2 15 15        -- nested symmetric Space 2
+      mPmSym = mkSymLatticePure2 10 10         -- nested symmetric PureMultiset
+      mGen80 = mkSparseGeneralNat 80           -- 80x80 banded nested Box
       z12    = spreadZHMSet 12
       hmBigA = MkHMSet bPmA
       hmBigB = MkHMSet (setBox (mkSiteMSet2 0 0) 999 bPmA)
@@ -170,10 +170,10 @@ runBoxBenchmarks = do
   benchOp "10. Box scaleDivPrune (625 Space 2)    " 30  (\() => totalMassBox (scaleDivPruneBox 3 5 bSpA))
   benchOp "11. Box scaleDivPrune (400 PureMSet)   " 15  (\() => totalMassBox (scaleDivPruneBox 3 5 bPmA))
   benchOp "12. Box filterBox (625 Space 2)        " 30  (\() => totalMassBox (filterBox (\_ => True) bSpA))
-  benchOp "13. Maxel shiftConvolve (675 Space 2)  " 10  (\() => sumStoredMaxel (shiftConvolveMaxel mSpSym stencilSpace2))
-  benchOp "14. Maxel shiftConvolve (300 PureMSet) " 5   (\() => sumStoredMaxel (shiftConvolveMaxel mPmSym stencilPure2))
-  benchOp "15. Maxel scaleDivPrune (675 Space 2)  " 20  (\() => sumStoredMaxel (scaleDivPruneMaxel 32 100 mSpSym))
-  benchOp "16. Maxel composeMaxel (80x80 General) " 5   (\() => sumStoredMaxel (composeMaxel mGen80 mGen80))
+  benchOp "13. Nested shiftConvolve (Space 2)     " 10  (\() => totalMassBox (contractRNested (shiftConvolveNested mSpSym stencilSpace2)))
+  benchOp "14. Nested shiftConvolve (PureMSet)    " 5   (\() => totalMassBox (contractRNested (shiftConvolveNested mPmSym stencilPure2)))
+  benchOp "15. Nested scaleDivPrune (Space 2)     " 20  (\() => totalMassBox (contractRNested (scaleDivPruneNested 32 100 mSpSym)))
+  benchOp "16. Nested composeNested (80x80 Nat)   " 5   (\() => totalMassBox (contractRNested (composeNested mGen80 mGen80)))
   benchOp "17. HMSet compare (diff-1st 400-node)  " 50  (\() => if hmBigA == hmBigB then 1 else 0)
   benchOp "18. HMSet mulHMSet (Z_12 * Z_12)       " 20  (\() => sumHMSet (z12 * z12))
   putStrLn "================================================================"
