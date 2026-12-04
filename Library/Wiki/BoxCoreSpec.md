@@ -234,7 +234,13 @@ checkNestedLinearAndPart =
      (fst pPart == sB) &&
      (maskOutBox sB pB == snd pPart) &&
      (maskByBox pB sB == sB) &&
-     (supportBox pB == setBox b (MkBoxInt 1) sB)
+     (supportBox pB == setBox b (MkBoxInt 1) sB) &&
+     disjointBox sB bx &&
+     not (disjointBox pB bx) &&
+     (filterNestedBox (\r, col => r == b && col == a) sy == singletonNestedBox b a (MkBoxInt 3)) &&
+     (fromSeqBox {n = 2} [MkBoxInt 3, MkBoxInt (-1)] == fromListBox [(FZ, MkBoxInt 3), (FS FZ, MkBoxInt (-1))]) &&
+     (balancedDipoleHMSet hm hm == emptyHMSet) &&
+     (fst (partitionHMSet (== hm) (balancedDipoleHMSet hm emptyHMSet)) == wrapBox hm)
 
 public export
 checkNestedCaretAndDihedron : Bool
@@ -257,7 +263,14 @@ checkNestedCaretAndDihedron =
      (snd lcNu == emptyHMSet) &&
      (fst lcTm == emptyHMSet) &&
      (snd lcTm == wrapBox (3 * polyX * polyX)) &&
+     (det m2 == MkBoxInt 31) &&
+     (detOn [a, b] (diagEmbedNested (fromListBox [(a, MkBoxInt 3), (b, MkBoxInt 5)])) == MkBoxInt 15) &&
      (snd (partitionDiagOffNested m2Sq) == BoxLeaf)
+  where
+    a : Space 2
+    a = [0, 0]
+    b : Space 2
+    b = [1, 0]
 
 public export
 0 prfBoxCoreNestedShiftAndPart : Wiki.BoxCoreSpec.checkNestedShiftAndPart = True
@@ -354,8 +367,8 @@ public export
        mDa    = FinScBox.Box.setAntisymEdge a a (MkBoxInt 6)
                   (FinScBox.Box.setAntisymEdge b a (MkBoxInt 8) BoxLeaf)
        mOff   = FinScBox.Box.offDiagNested mDa
-       mClp   = FinScBox.Box.mapPruneBox
-                  (FinScBox.Box.mapPruneBox (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w)) mDa
+       mClp   = FinScBox.Box.mapPruneNestedBox
+                  (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w) mDa
        v3     = the (Space 3) [3, -2, 1]
    in ((sbPos <+> sbNeg) == FinScBox.HereditaryMSet.emptyHMSet) &&
       (snd (FinScBox.Views.streamMergeWorkHMSet sbPos sbNeg) == MkStreamWorkReport 2 1 0) &&
