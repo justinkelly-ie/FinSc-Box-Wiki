@@ -10,7 +10,9 @@ import FinScBox.Interfaces
 
 import FinScBox.Box
 
-import FinScBox.HereditaryMSet
+import FinScBox.RecBox
+import FinScBox.TimeStream
+import FinScBox.SpreadPoly
 
   
 

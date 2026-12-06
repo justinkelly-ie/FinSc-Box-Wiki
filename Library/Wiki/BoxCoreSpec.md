@@ -1,7 +1,7 @@
 # FinSc-Box Core Literate Specification
 
 This literate specification tests the pure, minimal foundation of **FinSc-Box**:
-the height-cached AVL tree `Box v k`, arbitrary parent-child nested `Box (Box v b) a` operators, `HereditaryMSet c`, streaming peel-work views, and conservative quadratic exchanges.
+the height-cached AVL tree `Box v k`, arbitrary parent-child nested `Box (Box v b) a` operators, `RecBox c`, streaming peel-work views, and conservative quadratic exchanges.
 
 ```idris
 module Wiki.BoxCoreSpec
@@ -17,11 +17,11 @@ The empty vacuum multiset is identically canonical and norm zero:
 
 ```idris
 public export
-0 prfBoxCoreEmptyNormZero : sumHMSet (the PureMultiset FinScBox.HereditaryMSet.emptyHMSet) = MkBoxInt 0
+0 prfBoxCoreEmptyNormZero : totalMassRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox) = MkBoxInt 0
 prfBoxCoreEmptyNormZero = Refl
 
 public export
-0 prfBoxCoreEmptyCanonical : isCanonicalHMSet (the PureMultiset FinScBox.HereditaryMSet.emptyHMSet) = True
+0 prfBoxCoreEmptyCanonical : isCanonicalRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox) = True
 prfBoxCoreEmptyCanonical = Refl
 ```
 
@@ -49,25 +49,25 @@ The `FinScBox.MultisetCodec` and `FinScBox.BlackRedZoom` modules preserve canoni
 ```idris
 public export
 0 prfBoxCoreCodecRoundTrip :
-  (let b1 = FinScBox.HereditaryMSet.scalarKeyHMSet 1
-   in case FinScBox.MultisetCodec.parsePureMultiset
-             (FinScBox.MultisetCodec.renderPureMultiset b1) of
+  (let b1 = FinScBox.RecBox.scalarKeyRecBox 1
+   in case FinScBox.MultisetCodec.parseRecBox
+             (FinScBox.MultisetCodec.renderRecBox b1) of
         Just m  => m == b1
         Nothing => False) = True
 prfBoxCoreCodecRoundTrip = Refl
 
 public export
 0 prfBoxCoreZoomSpaceRoundTrip :
-  (zoomSpace (redShift 1) (zoomSpace (blackShift 1) FinScBox.BlackRedZoom.sampleUnitPairMSet)
-   == FinScBox.BlackRedZoom.sampleUnitPairMSet) = True
+  (zoomSpace (redShift 1) (zoomSpace (blackShift 1) FinScBox.BlackRedZoom.sampleUnitPairRecBox)
+   == FinScBox.BlackRedZoom.sampleUnitPairRecBox) = True
 prfBoxCoreZoomSpaceRoundTrip = Refl
 
 public export
 0 prfBoxCoreExternalLensNonPerturbing :
   FinScBox.Lenses.applyExternalLens
-    (FinScBox.Lenses.zoomedPureLens (blackShift 1) FinScBox.HereditaryMSet.emptyHMSet (\m => m))
-    FinScBox.BlackRedZoom.sampleUnitPairMSet
-  = zoomSpace (blackShift 1) FinScBox.BlackRedZoom.sampleUnitPairMSet
+    (FinScBox.Lenses.zoomedRecBoxLens (blackShift 1) FinScBox.RecBox.emptyRecBox (\m => m))
+    FinScBox.BlackRedZoom.sampleUnitPairRecBox
+  = zoomSpace (blackShift 1) FinScBox.BlackRedZoom.sampleUnitPairRecBox
 prfBoxCoreExternalLensNonPerturbing = prfExternalLensSpaceZoomMatches
 
 public export
@@ -219,7 +219,7 @@ checkNestedLinearAndPart =
       pB    = addAtKeyBox b (MkBoxInt 2) (singletonBox a (MkBoxInt 1))
       sB    = singletonBox a (MkBoxInt 1)
       bx    = singletonBox b (MkBoxInt 4)
-      hm    = scalarKeyHMSet 3
+      hm    = scalarKeyRecBox 3
       pPart = partitionBox (== a) pB
   in (lookupNestedBox b a syA == MkBoxInt 21) &&
      (lookupNestedBox a b syA == MkBoxInt (-21)) &&
@@ -239,18 +239,18 @@ checkNestedLinearAndPart =
      not (disjointBox pB bx) &&
      (filterNestedBox (\r, col => r == b && col == a) sy == singletonNestedBox b a (MkBoxInt 3)) &&
      (fromSeqBox {n = 2} [MkBoxInt 3, MkBoxInt (-1)] == fromListBox [(FZ, MkBoxInt 3), (FS FZ, MkBoxInt (-1))]) &&
-     (balancedDipoleHMSet hm hm == emptyHMSet) &&
-     (fst (partitionHMSet (== hm) (balancedDipoleHMSet hm emptyHMSet)) == wrapBox hm)
+     (balancedDipoleRecBox hm hm == emptyRecBox) &&
+     (fst (partitionRecBox (== hm) (balancedDipoleRecBox hm emptyRecBox)) == wrapRecBox hm)
 
 public export
 checkNestedCaretAndDihedron : Bool
 checkNestedCaretAndDihedron =
   let k1    = polyX
-      k2    = wrapBox (scalarKeyHMSet 2)
+      k2    = wrapRecBox (scalarKeyRecBox 2)
       vP    = polyX
-      vM    = scaleChildrenHMSet (-1) vP
-      lcNu  = caretNestedHMSet (wrapBox (polyX + polyX)) (wrapBox (polyX - polyX))
-      lcTm  = caretNestedHMSet (wrapBox (3 * polyX)) (wrapBox polyX)
+      vM    = scaleChildrenRecBox (-1) vP
+      lcNu  = caretNestedRecBox (wrapRecBox (polyX + polyX)) (wrapRecBox (polyX - polyX))
+      lcTm  = caretNestedRecBox (wrapRecBox (3 * polyX)) (wrapRecBox polyX)
       f0    = the (Fin 2) FZ
       f1    = the (Fin 2) (FS FZ)
       m2    = the (Box (Box BoxInt (Fin 2)) (Fin 2))
@@ -260,9 +260,9 @@ checkNestedCaretAndDihedron =
   in (k1 >< k2 /= k2 >< k1) &&
      (vP * vM == 1) &&
      (fst lcNu == 1) &&
-     (snd lcNu == emptyHMSet) &&
-     (fst lcTm == emptyHMSet) &&
-     (snd lcTm == wrapBox (3 * polyX * polyX)) &&
+     (snd lcNu == emptyRecBox) &&
+     (fst lcTm == emptyRecBox) &&
+     (snd lcTm == wrapRecBox (3 * polyX * polyX)) &&
      (det m2 == MkBoxInt 31) &&
      (detOn [a, b] (diagEmbedNested (fromListBox [(a, MkBoxInt 3), (b, MkBoxInt 5)])) == MkBoxInt 15) &&
      (snd (partitionDiagOffNested m2Sq) == BoxLeaf)
@@ -286,15 +286,15 @@ prfBoxCoreNestedCaretAndDihedron = Refl
 
 public export
 0 prfBoxCoreConsolidatedAlgebra :
-  (let axM = FinScBox.Box.setBox (FinScBox.HereditaryMSet.scalarKeyHMSet 2) OneBit
-               (FinScBox.Box.singletonBox (FinScBox.HereditaryMSet.scalarKeyHMSet 1) OneBit)
-       uM  = the (Box BoxInt PureMultiset) (FinScBox.Box.unitStencilBox id axM)
-       ch  = FinScBox.Views.splitChannels FinScBox.BlackRedZoom.sampleUnitPairMSet
-       out = FinScBox.HereditaryMSet.outerHMSet (FinScBox.HereditaryMSet.scalarKeyHMSet 2) (FinScBox.HereditaryMSet.scalarKeyHMSet 3)
+  (let axM = FinScBox.Box.setBox (FinScBox.RecBox.scalarKeyRecBox 2) OneBit
+               (FinScBox.Box.singletonBox (FinScBox.RecBox.scalarKeyRecBox 1) OneBit)
+       uM  = the (Box BoxInt (RecBox BoxInt)) (FinScBox.Box.unitStencilBox id axM)
+       ch  = FinScBox.Views.splitChannels FinScBox.BlackRedZoom.sampleUnitPairRecBox
+       out = FinScBox.RecBox.outerRecBox (FinScBox.RecBox.scalarKeyRecBox 2) (FinScBox.RecBox.scalarKeyRecBox 3)
    in (FinScBox.Box.totalMassBox uM == MkBoxInt 4) &&
       FinScBox.Views.disjointDualSupports ch &&
-      (FinScBox.Views.interactChannels ch == FinScBox.BlackRedZoom.sampleUnitPairMSet) &&
-      (FinScBox.HereditaryMSet.sumHMSet out == MkBoxInt 6)) = True
+      (FinScBox.Views.interactChannels ch == FinScBox.BlackRedZoom.sampleUnitPairRecBox) &&
+      (FinScBox.RecBox.totalMassRecBox out == MkBoxInt 6)) = True
 prfBoxCoreConsolidatedAlgebra = Refl
 
 public export
@@ -314,53 +314,53 @@ prfBoxCorePaceStreamLaws = Refl
 
 public export
 0 prfBoxCoreGohSpreadPolyAlgebra :
-  (let z2   = FinScBox.HereditaryMSet.spreadZHMSet 2
-       z4   = FinScBox.HereditaryMSet.spreadZHMSet 4
-       psi4 = FinScBox.HereditaryMSet.divExactPolyHMSet z4 z2
-       px   = FinScBox.HereditaryMSet.polyX
-       px2  = FinScBox.HereditaryMSet.wrapBox (FinScBox.HereditaryMSet.scalarKeyHMSet 2)
+  (let z2   = FinScBox.SpreadPoly.spreadZ 2
+       z4   = FinScBox.SpreadPoly.spreadZ 4
+       psi4 = FinScBox.SpreadPoly.divExactPoly z4 z2
+       px   = FinScBox.SpreadPoly.polyX
+       px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
    in (psi4 == (px - 2) * (px - 2)) &&
-      (FinScBox.HereditaryMSet.gohPsiFactor 2 == 4 - px) &&
+      (FinScBox.SpreadPoly.gohPsiFactor 2 == 4 - px) &&
       (z2 * psi4 == z4) &&
-      (FinScBox.HereditaryMSet.evalPolyHMSetAt z2 z2 == z4) &&
-      (FinScBox.HereditaryMSet.caretHMSet z2 px2 == 4 * px2 - px2 * px2)) = True
+      (FinScBox.SpreadPoly.evalPolyAt z2 z2 == z4) &&
+      (FinScBox.RecBox.caretRecBox z2 px2 == 4 * px2 - px2 * px2)) = True
 prfBoxCoreGohSpreadPolyAlgebra = Refl
 
 public export
 0 prfMSetSupportIdempotent :
-  let z2 : PureMultiset
-      z2 = FinScBox.HereditaryMSet.spreadZHMSet 2
-      s2 : PureMultiset
-      s2 = FinScBox.HereditaryMSet.castSupportHMSet z2
-      px = FinScBox.HereditaryMSet.polyX
-  in ((the PureMultiset (FinScBox.HereditaryMSet.castSupportHMSet (the PureMultiset FinScBox.HereditaryMSet.emptyHMSet)) ==
-         FinScBox.HereditaryMSet.emptyHMSet) &&
-      (FinScBox.HereditaryMSet.castSupportHMSet s2 == s2) &&
-      (FinScBox.HereditaryMSet.castSupportHMSet (FinScBox.HereditaryMSet.negHMSet z2) == s2) &&
-      (the PureMultiset (FinScBox.HereditaryMSet.castSupportHMSet (3 * px - 5 * px * px)) ==
-         FinScBox.HereditaryMSet.castSupportHMSet (px + px * px))) = True
+  let z2 : RecBox BoxInt
+      z2 = FinScBox.SpreadPoly.spreadZ 2
+      s2 : RecBox BoxInt
+      s2 = FinScBox.RecBox.castSupportRecBox z2
+      px = FinScBox.SpreadPoly.polyX
+  in ((the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox)) ==
+         FinScBox.RecBox.emptyRecBox) &&
+      (FinScBox.RecBox.castSupportRecBox s2 == s2) &&
+      (FinScBox.RecBox.castSupportRecBox (FinScBox.RecBox.negateRecBox z2) == s2) &&
+      (the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (3 * px - 5 * px * px)) ==
+         FinScBox.RecBox.castSupportRecBox (px + px * px))) = True
 prfMSetSupportIdempotent = Refl
 
 public export
 0 prfStreamPeelWorkLaws :
-  (let k1  = FinScBox.HereditaryMSet.scalarKeyHMSet 1
-       nk1 = FinScBox.HereditaryMSet.negHMSet k1
-       smp = FinScBox.BlackRedZoom.sampleUnitPairMSet
-   in (FinScBox.Views.streamPeelWorkHMSet (the PureMultiset FinScBox.HereditaryMSet.emptyHMSet) ==
+  (let k1  = FinScBox.RecBox.scalarKeyRecBox 1
+       nk1 = FinScBox.RecBox.negateRecBox k1
+       smp = FinScBox.BlackRedZoom.sampleUnitPairRecBox
+   in (FinScBox.Views.streamPeelWorkRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox) ==
          MkStreamWorkReport 0 0 0) &&
-      (FinScBox.Views.fastPeelWorkHMSet smp ==
-         (FinScBox.Views.streamPeelWorkHMSet smp).workSteps) &&
-      (snd (FinScBox.Views.streamMergeWorkHMSet k1 nk1) ==
+      (FinScBox.Views.fastPeelWorkRecBox smp ==
+         (FinScBox.Views.streamPeelWorkRecBox smp).workSteps) &&
+      (snd (FinScBox.Views.streamMergeWorkRecBox k1 nk1) ==
          MkStreamWorkReport 2 1 0)) = True
 prfStreamPeelWorkLaws = Refl
 
 public export
 0 prfCarrierBitsAndQuadraticMonoid :
-  (let sbPos  = FinScBox.HereditaryMSet.singletonHMSet FinScBox.HereditaryMSet.emptyHMSet PosBit
-       sbNeg  = FinScBox.HereditaryMSet.singletonHMSet FinScBox.HereditaryMSet.emptyHMSet NegBit
-       mbOne  = FinScBox.HereditaryMSet.singletonHMSet FinScBox.HereditaryMSet.emptyHMSet OneBit
-       z2     = FinScBox.HereditaryMSet.spreadZHMSet 2
-       mbRel  = the (HereditaryMSet MultisetBit) (FinScBox.HereditaryMSet.castSupportHMSet z2)
+  (let sbPos  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox PosBit
+       sbNeg  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox NegBit
+       mbOne  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox OneBit
+       z2     = FinScBox.SpreadPoly.spreadZ 2
+       mbRel  = the (RecBox MultisetBit) (FinScBox.RecBox.castSupportRecBox z2)
        g7     = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        a      = (ZeroZ, ZeroZ)
        b      = (PosZ 0, ZeroZ)
@@ -370,11 +370,11 @@ public export
        mClp   = FinScBox.Box.mapPruneNestedBox
                   (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w) mDa
        v3     = the (Space 3) [3, -2, 1]
-   in ((sbPos <+> sbNeg) == FinScBox.HereditaryMSet.emptyHMSet) &&
-      (snd (FinScBox.Views.streamMergeWorkHMSet sbPos sbNeg) == MkStreamWorkReport 2 1 0) &&
-      ((mbOne <+> mbOne) == FinScBox.HereditaryMSet.emptyHMSet) &&
-      (FinScBox.HereditaryMSet.castSupportHMSet mbRel == the PureMultiset (FinScBox.HereditaryMSet.castSupportHMSet z2)) &&
-      (FinScBox.Views.fastPeelWorkHMSet mbRel == (FinScBox.Views.streamPeelWorkHMSet mbRel).workSteps) &&
+   in ((sbPos <+> sbNeg) == FinScBox.RecBox.emptyRecBox) &&
+      (snd (FinScBox.Views.streamMergeWorkRecBox sbPos sbNeg) == MkStreamWorkReport 2 1 0) &&
+      ((mbOne <+> mbOne) == FinScBox.RecBox.emptyRecBox) &&
+      (FinScBox.RecBox.castSupportRecBox mbRel == the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox z2)) &&
+      (FinScBox.Views.fastPeelWorkRecBox mbRel == (FinScBox.Views.streamPeelWorkRecBox mbRel).workSteps) &&
       ((neutral <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 1 (MkBoxInt 7)) &&
       ((g7 <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 2 (MkBoxInt 7)) &&
       FinScBox.Box.isAntisymNested mOff &&
@@ -386,9 +386,9 @@ prfCarrierBitsAndQuadraticMonoid = Refl
 
 public export
 0 prfSterlingBoxCompliance :
-  (let k1  = FinScBox.HereditaryMSet.scalarKeyHMSet 1
-       nk1 = FinScBox.HereditaryMSet.negHMSet k1
-       smp = FinScBox.BlackRedZoom.sampleUnitPairMSet
+  (let k1  = FinScBox.RecBox.scalarKeyRecBox 1
+       nk1 = FinScBox.RecBox.negateRecBox k1
+       smp = FinScBox.BlackRedZoom.sampleUnitPairRecBox
        mOk = FinScBox.Box.setMirroredEdge id (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
        mBd = the (Box (Box BoxInt Nat) Nat)
                (FinScBox.Box.singletonBox (the Nat 2)
@@ -403,8 +403,8 @@ public export
       (FinScBox.Views.viewAsAntiBox k1 == FinScBox.Views.viewAsAntiBox k1) &&
       (dc == dc) &&
       FinScBox.Views.isCanonicalDualChannels dc &&
-      (FinScBox.HereditaryMSet.collectSupportStats
-         (the (Box BoxInt PureMultiset) (FinScBox.Box.singletonBox FinScBox.HereditaryMSet.emptyHMSet (MkBoxInt 3)))
+      (FinScBox.TimeStream.collectSupportStats
+         (the (Box BoxInt (RecBox BoxInt)) (FinScBox.Box.singletonBox FinScBox.RecBox.emptyRecBox (MkBoxInt 3)))
        == MkSupportStats 1 3 0)) = True
 prfSterlingBoxCompliance = Refl
 ```
@@ -413,65 +413,65 @@ prfSterlingBoxCompliance = Refl
 
 ## 9. Streaming Peel-Work Ordering, Codec Parity & `BlackRedZoom` Invertibility
 
-Domain-free canonical multisets of increasing complexity (`[] < unitPair < triadA < denseTriad`, where `triadA = {1:2, 2:2, 3:-1}`, `triadB = {1:2, 2:-1, 3:-1}`, `denseTriad = 10 * triadA`) verify strict streaming peel-work monotonicity, exact `Show == renderPureMultiset == decodeCanonicalMultiset` codec round-tripping, complete `[M, -M] -> []` stream-merge annihilation, and exact `zoomSpace` / `zoomTime` invertibility:
+Domain-free canonical multisets of increasing complexity (`[] < unitPair < triadA < denseTriad`, where `triadA = {1:2, 2:2, 3:-1}`, `triadB = {1:2, 2:-1, 3:-1}`, `denseTriad = 10 * triadA`) verify strict streaming peel-work monotonicity, exact `Show == renderRecBox == decodeCanonicalRecBox` codec round-tripping, complete `[M, -M] -> []` stream-merge annihilation, and exact `zoomSpace` / `zoomTime` invertibility:
 
 ```idris
 public export
-boxTriadA : PureMultiset
+boxTriadA : RecBox BoxInt
 boxTriadA =
-  setHMSet (scalarKeyHMSet 3) (MkBoxInt (-1))
-    $ setHMSet (scalarKeyHMSet 2) (MkBoxInt 2)
-    $ singletonHMSet (scalarKeyHMSet 1) (MkBoxInt 2)
+  setRecBox (scalarKeyRecBox 3) (MkBoxInt (-1))
+    $ setRecBox (scalarKeyRecBox 2) (MkBoxInt 2)
+    $ singletonRecBox (scalarKeyRecBox 1) (MkBoxInt 2)
 
 public export
-boxTriadB : PureMultiset
+boxTriadB : RecBox BoxInt
 boxTriadB =
-  setHMSet (scalarKeyHMSet 3) (MkBoxInt (-1))
-    $ setHMSet (scalarKeyHMSet 2) (MkBoxInt (-1))
-    $ singletonHMSet (scalarKeyHMSet 1) (MkBoxInt 2)
+  setRecBox (scalarKeyRecBox 3) (MkBoxInt (-1))
+    $ setRecBox (scalarKeyRecBox 2) (MkBoxInt (-1))
+    $ singletonRecBox (scalarKeyRecBox 1) (MkBoxInt 2)
 
 public export
-boxDenseTriad : PureMultiset
-boxDenseTriad = scaleHMSet (MkBoxInt 10) boxTriadA
+boxDenseTriad : RecBox BoxInt
+boxDenseTriad = scaleRecBox (MkBoxInt 10) boxTriadA
 
 public export
 checkBoxCodecAndZoomSuite : Bool
 checkBoxCodecAndZoomSuite =
-  let presets : List (String, PureMultiset)
-      presets = [ ("[]", emptyHMSet)
-                , ("{{[]:[-1]}:[-1], {[]:[1]}:[1]}", sampleUnitPairMSet)
+  let presets : List (String, (RecBox BoxInt))
+      presets = [ ("[]", emptyRecBox)
+                , ("{{[]:[-1]}:[-1], {[]:[1]}:[1]}", sampleUnitPairRecBox)
                 , ("{{[]:[1]}:[2], {[]:[2]}:[2], {[]:[3]}:[-1]}", boxTriadA)
                 , ("{{[]:[1]}:[2], {[]:[2]}:[-1], {[]:[3]}:[-1]}", boxTriadB)
                 , ("{{[]:[1]}:[20], {[]:[2]}:[20], {[]:[3]}:[-10]}", boxDenseTriad)
-                , ("{[]:[10000000000000000000000000000000000000005]}", scalarKeyHMSet 10000000000000000000000000000000000000005)
+                , ("{[]:[10000000000000000000000000000000000000005]}", scalarKeyRecBox 10000000000000000000000000000000000000005)
                 ]
       codecOk =
         all (\(txt, m) =>
-               show m == renderPureMultiset m &&
-               renderPureMultiset m == txt &&
-               (case decodeCanonicalMultiset (show m) of
+               show m == renderRecBox m &&
+               renderRecBox m == txt &&
+               (case decodeCanonicalRecBox (show m) of
                   Just (Element m' _) => m' == m
                   Nothing             => False))
             presets
-      wVac   = (streamPeelWorkHMSet (the PureMultiset emptyHMSet)).workSteps
-      wPair  = (streamPeelWorkHMSet sampleUnitPairMSet).workSteps
-      wTri   = (streamPeelWorkHMSet boxTriadA).workSteps
-      wDense = (streamPeelWorkHMSet boxDenseTriad).workSteps
+      wVac   = (streamPeelWorkRecBox (the (RecBox BoxInt) emptyRecBox)).workSteps
+      wPair  = (streamPeelWorkRecBox sampleUnitPairRecBox).workSteps
+      wTri   = (streamPeelWorkRecBox boxTriadA).workSteps
+      wDense = (streamPeelWorkRecBox boxDenseTriad).workSteps
       workOk = (wVac == 0) && (wVac < wPair) && (wPair < wTri) && (wTri < wDense) &&
-               (fastPeelWorkHMSet boxTriadA == wTri)
-      annih      = snd (streamMergeWorkHMSet sampleUnitPairMSet (-sampleUnitPairMSet))
+               (fastPeelWorkRecBox boxTriadA == wTri)
+      annih      = snd (streamMergeWorkRecBox sampleUnitPairRecBox (-sampleUnitPairRecBox))
       annihOk    = annih.residualL1 == 0 && annih.annihilations == 2
       shiftZero  = blackShift 1 + redShift 1
       zoomOk     =
-        (zoomTime (redShift 1) (zoomTime (blackShift 1) sampleUnitPairMSet) == sampleUnitPairMSet) &&
-        (zoomTime shiftZero sampleUnitPairMSet == sampleUnitPairMSet) &&
+        (zoomTime (redShift 1) (zoomTime (blackShift 1) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
+        (zoomTime shiftZero sampleUnitPairRecBox == sampleUnitPairRecBox) &&
         (zoomSpace (redShift 1) (zoomSpace (blackShift 1) boxTriadA) == boxTriadA) &&
         (zoomSpace shiftZero boxTriadA == boxTriadA)
   in codecOk && workOk && annihOk && zoomOk
 
 public export
 0 prfBoxTriadFastPeelMatchesStream :
-  FinScBox.Views.fastPeelWorkHMSet Wiki.BoxCoreSpec.boxTriadA
-  = (FinScBox.Views.streamPeelWorkHMSet Wiki.BoxCoreSpec.boxTriadA).workSteps
+  FinScBox.Views.fastPeelWorkRecBox Wiki.BoxCoreSpec.boxTriadA
+  = (FinScBox.Views.streamPeelWorkRecBox Wiki.BoxCoreSpec.boxTriadA).workSteps
 prfBoxTriadFastPeelMatchesStream = Refl
 ```

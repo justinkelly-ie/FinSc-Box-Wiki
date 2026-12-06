@@ -14,7 +14,9 @@ import FinScBox.Interfaces [Interfaces](Interfaces.md)
 
 import FinScBox.Box [Box](Box.md)
 
-import FinScBox.HereditaryMSet [HereditaryMSet](HereditaryMSet.md)
+import FinScBox.RecBox
+import FinScBox.TimeStream
+import FinScBox.SpreadPoly [RecBox](RecBox.md)
 
   
 

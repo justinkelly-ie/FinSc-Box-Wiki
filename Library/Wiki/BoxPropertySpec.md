@@ -43,23 +43,23 @@ prop_quadraticExchangeConserves pA pB u =
 ```
 
 ### Property 3: Canonical Multiset Codec Parity & Round-Trip
-For any signed scalar Laurent shift $n$, `renderPureMultiset` matches `Show` verbatim, passes the total `Dec` text recognizer, and parses back to the identical canonical `PureMultiset`:
+For any signed scalar Laurent shift $n$, `renderRecBox` matches `Show` verbatim, passes the total `Dec` text recognizer, and parses back to the identical canonical `(RecBox BoxInt)`:
 
 ```idris
 public export
 prop_codecScalarRoundTrip : Integer -> Bool
 prop_codecScalarRoundTrip n =
-  let m   = scalarKeyHMSet (cast n)
-      txt = renderPureMultiset m
+  let m   = scalarKeyRecBox (cast n)
+      txt = renderRecBox m
   in (txt == show m) &&
-     isValidPureMultisetText txt &&
-     (case parsePureMultiset txt of
+     isValidRecBoxText txt &&
+     (case parseRecBox txt of
         Just m' => m' == m
         Nothing => False)
 ```
 
 ### Property 4: Black/Red Zoom Time & Space Exact Round-Trip
-For bounded Black/Red shifts $k \bmod 5$, opposite shifts annihilate to `[]` and both `zoomTime` and `zoomSpace` invert cleanly back to `sampleUnitPairMSet`:
+For bounded Black/Red shifts $k \bmod 5$, opposite shifts annihilate to `[]` and both `zoomTime` and `zoomSpace` invert cleanly back to `sampleUnitPairRecBox`:
 
 ```idris
 public export
@@ -71,12 +71,12 @@ public export
 prop_blackRedZoomRoundTrip : Nat -> Bool
 prop_blackRedZoomRoundTrip n =
   let k = mod5 n
-  in (addHMSet (blackShift k) (redShift k) == emptyHMSet) &&
-     (zoomTime  (redShift k) (zoomTime  (blackShift k) sampleUnitPairMSet) == sampleUnitPairMSet) &&
-     (zoomSpace (redShift k) (zoomSpace (blackShift k) sampleUnitPairMSet) == sampleUnitPairMSet)
+  in (unionRecBox (blackShift k) (redShift k) == emptyRecBox) &&
+     (zoomTime  (redShift k) (zoomTime  (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
+     (zoomSpace (redShift k) (zoomSpace (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox)
 ```
 
-### Property 5: Homogenized PureMultiset Spread Polynomial Matches Exact Pythagorean Powers
+### Property 5: Homogenized (RecBox BoxInt) Spread Polynomial Matches Exact Pythagorean Powers
 For any generator $m \ge 2$ and power $y \in \{1..5\}$, the $y$-th Pythagorean triple $(A_y, B_y, R_y) = (A_1 + i B_1)^y$ satisfies $A_y^2 + B_y^2 = R_y^2$ and $R_1^{2y} Z_y(4 B_1^2 / R_1^2) = 4 B_y^2$:
 
 ```idris
@@ -88,7 +88,7 @@ prop_spreadPolyPythPower mRaw n =
       MkQuadraticTriple _ b1 r1  = pythPowerTriple 1 m
       MkQuadraticTriple ay by ry = pythPowerTriple y m
   in (ay * ay + by * by == ry * ry) &&
-     (evalHomogPolyHMSet y (spreadZHMSet y) (4 * b1 * b1) (r1 * r1) == 4 * by * by)
+     (evalHomogPoly y (spreadZ y) (4 * b1 * b1) (r1 * r1) == 4 * by * by)
 ```
 
 ## 2. Dynamic Execution Suite
