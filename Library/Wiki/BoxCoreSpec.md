@@ -327,7 +327,7 @@ public export
 prfBoxCoreGohSpreadPolyAlgebra = Refl
 
 public export
-0 prfMSetSupportIdempotent :
+0 prfRecBoxSupportIdempotent :
   let z2 : RecBox BoxInt
       z2 = FinScBox.SpreadPoly.spreadZ 2
       s2 : RecBox BoxInt
@@ -339,7 +339,7 @@ public export
       (FinScBox.RecBox.castSupportRecBox (FinScBox.RecBox.negateRecBox z2) == s2) &&
       (the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (3 * px - 5 * px * px)) ==
          FinScBox.RecBox.castSupportRecBox (px + px * px))) = True
-prfMSetSupportIdempotent = Refl
+prfRecBoxSupportIdempotent = Refl
 
 public export
 0 prfStreamPeelWorkLaws :
@@ -403,8 +403,8 @@ public export
       (FinScBox.Views.viewAsAntiBox k1 == FinScBox.Views.viewAsAntiBox k1) &&
       (dc == dc) &&
       FinScBox.Views.isCanonicalDualChannels dc &&
-      (FinScBox.TimeStream.collectSupportStats
-         (the (Box BoxInt (RecBox BoxInt)) (FinScBox.Box.singletonBox FinScBox.RecBox.emptyRecBox (MkBoxInt 3)))
+      (FinScBox.RecBox.collectSupportStats
+         (FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox (MkBoxInt 3))
        == MkSupportStats 1 3 0)) = True
 prfSterlingBoxCompliance = Refl
 ```
