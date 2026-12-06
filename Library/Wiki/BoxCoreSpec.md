@@ -17,11 +17,11 @@ The empty vacuum multiset is identically canonical and norm zero:
 
 ```idris
 public export
-0 prfBoxCoreEmptyNormZero : sumHMSet (the PureMultiset (MkHMSet BoxLeaf)) = MkBoxInt 0
+0 prfBoxCoreEmptyNormZero : sumHMSet (the PureMultiset FinScBox.HereditaryMSet.emptyHMSet) = MkBoxInt 0
 prfBoxCoreEmptyNormZero = Refl
 
 public export
-0 prfBoxCoreEmptyCanonical : isCanonicalHMSet (the PureMultiset (MkHMSet BoxLeaf)) = True
+0 prfBoxCoreEmptyCanonical : isCanonicalHMSet (the PureMultiset FinScBox.HereditaryMSet.emptyHMSet) = True
 prfBoxCoreEmptyCanonical = Refl
 ```
 
@@ -419,16 +419,16 @@ Domain-free canonical multisets of increasing complexity (`[] < unitPair < triad
 public export
 boxTriadA : PureMultiset
 boxTriadA =
-  MkHMSet $ setBox (scalarKeyHMSet 3) (MkBoxInt (-1))
-          $ setBox (scalarKeyHMSet 2) (MkBoxInt 2)
-          $ setBox (scalarKeyHMSet 1) (MkBoxInt 2) BoxLeaf
+  setHMSet (scalarKeyHMSet 3) (MkBoxInt (-1))
+    $ setHMSet (scalarKeyHMSet 2) (MkBoxInt 2)
+    $ singletonHMSet (scalarKeyHMSet 1) (MkBoxInt 2)
 
 public export
 boxTriadB : PureMultiset
 boxTriadB =
-  MkHMSet $ setBox (scalarKeyHMSet 3) (MkBoxInt (-1))
-          $ setBox (scalarKeyHMSet 2) (MkBoxInt (-1))
-          $ setBox (scalarKeyHMSet 1) (MkBoxInt 2) BoxLeaf
+  setHMSet (scalarKeyHMSet 3) (MkBoxInt (-1))
+    $ setHMSet (scalarKeyHMSet 2) (MkBoxInt (-1))
+    $ singletonHMSet (scalarKeyHMSet 1) (MkBoxInt 2)
 
 public export
 boxDenseTriad : PureMultiset

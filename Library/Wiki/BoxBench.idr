@@ -50,7 +50,7 @@ mkSiteMSet2 : SignedCoord -> SignedCoord -> PureMultiset
 mkSiteMSet2 x y =
   let a0 = scalarKeyHMSet 1
       a1 = scalarKeyHMSet 2
-  in MkHMSet (setBox a1 (cast y) (setBox a0 (cast x) BoxLeaf))
+  in setHMSet a1 (cast y) (singletonHMSet a0 (cast x))
 
 mkGridPure2 : Nat -> Nat -> Box BoxInt PureMultiset
 mkGridPure2 w h = goW w BoxLeaf
@@ -155,8 +155,8 @@ runBoxBenchmarks = do
       mPmSym = mkSymLatticePure2 10 10         -- nested symmetric PureMultiset
       mGen80 = mkSparseGeneralNat 80           -- 80x80 banded nested Box
       z12    = spreadZHMSet 12
-      hmBigA = MkHMSet bPmA
-      hmBigB = MkHMSet (setBox (mkSiteMSet2 0 0) 999 bPmA)
+      hmBigA = foldBox setHMSet emptyHMSet bPmA
+      hmBigB = setHMSet (mkSiteMSet2 0 0) 999 hmBigA
 
   benchOp "1. Box build 25x25 (Space 2)           " 20  (\() => totalMassBox (mkGridSpace2 25 25))
   benchOp "2. Box build 20x20 (PureMultiset)      " 10  (\() => totalMassBox (mkGridPure2 20 20))
