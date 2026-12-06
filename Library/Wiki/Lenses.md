@@ -2,13 +2,13 @@ module FinScBox.Lenses
 
   
 
-import FinScBox.BoxInt
+import FinScBox.BoxInt [BoxInt](BoxInt.md)
 
-import FinScBox.Box
+import FinScBox.Box[Box](Box.md)
 
-import FinScBox.HereditaryMSet
+import FinScBox.HereditaryMSet [HereditaryMSet](HereditaryMSet.md)
 
-import FinScBox.BlackRedZoom
+import FinScBox.BlackRedZoom[BlackRedZoom](BlackRedZoom.md)
 
   
 

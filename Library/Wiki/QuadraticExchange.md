@@ -2,9 +2,9 @@ module FinScBox.QuadraticExchange
 
   
 
-import FinScBox.BoxInt
+import FinScBox.BoxInt [BoxInt](BoxInt.md)
 
-import FinScBox.Interfaces
+import FinScBox.Interfaces [Interfaces](Interfaces.md)
 
   
 

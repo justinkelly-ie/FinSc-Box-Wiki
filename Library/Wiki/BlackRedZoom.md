@@ -1,14 +1,14 @@
 
 import Data.Nat
 
-import FinScBox.BoxInt [[](../../../FinSc-Box/src/FinScBox/BoxInt.idr)](BoxInt)
+import FinScBox.BoxInt [BoxInt](BoxInt.md)
 
-import FinScBox.Interfaces [[](../../../FinSc-Box/src/FinScBox/Interfaces.idr)]
+import FinScBox.Interfaces  [Interfaces](Interfaces.md)
 
-import FinScBox.Box [[](../../../FinSc-Box/src/FinScBox/Box.idr)]
+import FinScBox.Box [Box](Box.md)
 
-import public FinScBox.HereditaryMSet [[](../../../FinSc-Box/src/FinScBox/HereditaryMSet.idr)]
+import public FinScBox.HereditaryMSet [HereditaryMSet](HereditaryMSet.md)
 
-import FinScBox.Views [[](../../../FinSc-Box/src/FinScBox/Views.idr)]
+import FinScBox.Views [Views](Views.md)
 
 %default total

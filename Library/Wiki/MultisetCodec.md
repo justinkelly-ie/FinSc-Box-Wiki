@@ -6,15 +6,15 @@ import Data.List
 
 import Data.Nat
 
-import Decidable.Equality
+import Decidable.Equality 
 
-import FinScBox.BoxInt
+import FinScBox.BoxInt [BoxInt](BoxInt.md)
 
-import FinScBox.Interfaces
+import FinScBox.Interfaces [Interfaces](Interfaces.md)
 
-import FinScBox.Box
+import FinScBox.Box [Box](Box.md)
 
-import FinScBox.HereditaryMSet
+import FinScBox.HereditaryMSet [HereditaryMSet](HereditaryMSet.md)
 
   
 

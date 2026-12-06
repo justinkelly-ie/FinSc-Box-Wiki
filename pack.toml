@@ -1,14 +1,14 @@
 [package]
-name = "FinSc-Box-Wiki"
+name = "finsc-box-wiki"
 version = "0.1.0"
-ipkg = "FinSc-Box-Wiki.ipkg"
+ipkg = "finsc-box-wiki.ipkg"
 
-[custom.all.idris2-QuickCheck]
+[custom.all.idris2-quickcheck]
 type = "local"
 path = "../idris2-QuickCheck"
-ipkg = "idris2-QuickCheck.ipkg"
+ipkg = "idris2-quickcheck.ipkg"
 
-[custom.all.FinSc-Box]
+[custom.all.finsc-box]
 type = "local"
 path = "../FinSc-Box"
-ipkg = "FinSc-Box.ipkg"
+ipkg = "finsc-box.ipkg"

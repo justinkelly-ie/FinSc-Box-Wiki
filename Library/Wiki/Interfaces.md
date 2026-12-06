@@ -8,7 +8,7 @@ import public Data.Linear
 
 import Data.Nat
 
-import FinScBox.BoxInt
+import FinScBox.BoxInt [BoxInt](BoxInt.md)
 
   
 

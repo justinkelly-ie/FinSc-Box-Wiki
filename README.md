@@ -1,3 +1,7 @@
+---
+title: FinSc-Box-Wiki README
+---
+
 # FinSc-Box-Wiki
 
 **Literate Idris 2 specifications, QuickCheck property tests, and `QTT 0` proofs for [`FinSc-Box`](../FinSc-Box).**
@@ -13,7 +17,7 @@
 
 ```bash
 cd FinSc-Box-Wiki
-idris2 --build FinSc-Box-Wiki.ipkg
+idris2 --build finsc-box-wiki.ipkg
 ./build/exec/finsc-box-wiki           # Full QTT 0 + QuickCheck suite
 ./build/exec/finsc-box-wiki --bench   # Monotonic Box/HereditaryMSet microbenchmarks
 ```
