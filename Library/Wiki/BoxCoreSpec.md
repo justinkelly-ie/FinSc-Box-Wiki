@@ -264,7 +264,7 @@ checkNestedCaretAndDihedron =
      (fst lcTm == emptyRecBox) &&
      (snd lcTm == wrapRecBox (3 * polyX * polyX)) &&
      (det m2 == MkBoxInt 31) &&
-     (detOn [a, b] (diagEmbedNested (fromListBox [(a, MkBoxInt 3), (b, MkBoxInt 5)])) == MkBoxInt 15) &&
+     (detOn (setBox a OneBit (singletonBox b OneBit)) (diagEmbedNested (fromListBox [(a, MkBoxInt 3), (b, MkBoxInt 5)])) == MkBoxInt 15) &&
      (snd (partitionDiagOffNested m2Sq) == BoxLeaf)
   where
     a : Space 2
@@ -347,11 +347,11 @@ public export
        nk1 = FinScBox.RecBox.negateRecBox k1
        smp = FinScBox.BlackRedZoom.sampleUnitPairRecBox
    in (FinScBox.Views.streamPeelWorkRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox) ==
-         MkStreamWorkReport 0 0 0) &&
+         FinScBox.Views.mkStreamWorkReport 0 0 0) &&
       (FinScBox.Views.fastPeelWorkRecBox smp ==
-         (FinScBox.Views.streamPeelWorkRecBox smp).workSteps) &&
+         FinScBox.Views.swWorkSteps (FinScBox.Views.streamPeelWorkRecBox smp)) &&
       (snd (FinScBox.Views.streamMergeWorkRecBox k1 nk1) ==
-         MkStreamWorkReport 2 1 0)) = True
+         FinScBox.Views.mkStreamWorkReport 2 1 0)) = True
 prfStreamPeelWorkLaws = Refl
 
 public export
@@ -371,10 +371,10 @@ public export
                   (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w) mDa
        v3     = the (Space 3) [3, -2, 1]
    in ((sbPos <+> sbNeg) == FinScBox.RecBox.emptyRecBox) &&
-      (snd (FinScBox.Views.streamMergeWorkRecBox sbPos sbNeg) == MkStreamWorkReport 2 1 0) &&
+      (snd (FinScBox.Views.streamMergeWorkRecBox sbPos sbNeg) == FinScBox.Views.mkStreamWorkReport 2 1 0) &&
       ((mbOne <+> mbOne) == FinScBox.RecBox.emptyRecBox) &&
       (FinScBox.RecBox.castSupportRecBox mbRel == the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox z2)) &&
-      (FinScBox.Views.fastPeelWorkRecBox mbRel == (FinScBox.Views.streamPeelWorkRecBox mbRel).workSteps) &&
+      (FinScBox.Views.fastPeelWorkRecBox mbRel == FinScBox.Views.swWorkSteps (FinScBox.Views.streamPeelWorkRecBox mbRel)) &&
       ((neutral <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 1 (MkBoxInt 7)) &&
       ((g7 <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 2 (MkBoxInt 7)) &&
       FinScBox.Box.isAntisymNested mOff &&
@@ -383,6 +383,12 @@ public export
       ((FinScBox.Interfaces.combine v3 (FinScBox.Interfaces.inverse v3)) == FinScBox.Interfaces.origin {k = Space 3}) &&
       (FinScBox.Interfaces.indexSpace (FS FZ) (FinScBox.Interfaces.unitSpace {n = 3} (FS FZ)) == PosZ 0)) = True
 prfCarrierBitsAndQuadraticMonoid = Refl
+
+public export
+0 prfSpaceGroupLawsExported : (a, b, c : Space 3) ->
+  ( addSpace a (addSpace b c) = addSpace (addSpace a b) c
+  , addSpace a (negSpace a) = zeroSpace 3 )
+prfSpaceGroupLawsExported a b c = (addSpaceAssoc a b c, addSpaceInvLaw a)
 
 public export
 0 prfSterlingBoxCompliance :
@@ -405,7 +411,7 @@ public export
       FinScBox.Views.isCanonicalDualChannels dc &&
       (FinScBox.RecBox.collectSupportStats
          (FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox (MkBoxInt 3))
-       == MkSupportStats 1 3 0)) = True
+       == FinScBox.RecBox.mkSupportStats 1 3 0)) = True
 prfSterlingBoxCompliance = Refl
 ```
 
@@ -453,14 +459,14 @@ checkBoxCodecAndZoomSuite =
                   Just (Element m' _) => m' == m
                   Nothing             => False))
             presets
-      wVac   = (streamPeelWorkRecBox (the (RecBox BoxInt) emptyRecBox)).workSteps
-      wPair  = (streamPeelWorkRecBox sampleUnitPairRecBox).workSteps
-      wTri   = (streamPeelWorkRecBox boxTriadA).workSteps
-      wDense = (streamPeelWorkRecBox boxDenseTriad).workSteps
+      wVac   = swWorkSteps (streamPeelWorkRecBox (the (RecBox BoxInt) emptyRecBox))
+      wPair  = swWorkSteps (streamPeelWorkRecBox sampleUnitPairRecBox)
+      wTri   = swWorkSteps (streamPeelWorkRecBox boxTriadA)
+      wDense = swWorkSteps (streamPeelWorkRecBox boxDenseTriad)
       workOk = (wVac == 0) && (wVac < wPair) && (wPair < wTri) && (wTri < wDense) &&
                (fastPeelWorkRecBox boxTriadA == wTri)
       annih      = snd (streamMergeWorkRecBox sampleUnitPairRecBox (-sampleUnitPairRecBox))
-      annihOk    = annih.residualL1 == 0 && annih.annihilations == 2
+      annihOk    = swResidualL1 annih == 0 && swAnnihilations annih == 2
       shiftZero  = blackShift 1 + redShift 1
       zoomOk     =
         (zoomTime (redShift 1) (zoomTime (blackShift 1) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
@@ -472,6 +478,6 @@ checkBoxCodecAndZoomSuite =
 public export
 0 prfBoxTriadFastPeelMatchesStream :
   FinScBox.Views.fastPeelWorkRecBox Wiki.BoxCoreSpec.boxTriadA
-  = (FinScBox.Views.streamPeelWorkRecBox Wiki.BoxCoreSpec.boxTriadA).workSteps
+  = FinScBox.Views.swWorkSteps (FinScBox.Views.streamPeelWorkRecBox Wiki.BoxCoreSpec.boxTriadA)
 prfBoxTriadFastPeelMatchesStream = Refl
 ```
