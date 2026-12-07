@@ -10,9 +10,7 @@ import FinScBox.Interfaces
 
 import FinScBox.Box
 
-import FinScBox.RecBox
-import FinScBox.TimeStream
-import FinScBox.SpreadPoly
+import FinScBox.RecBox [RecBox](RecBox.md)
 
   
 

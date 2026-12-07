@@ -42,9 +42,9 @@ public export
 prfWikiTripleSpread = Refl
 ```
 
-## 3. Canonical Multiset Codec & Black/Red Zoom Laws
+## 3. Canonical Multiset Codec & Structural Shift Laws
 
-The `FinScBox.MultisetCodec` and `FinScBox.BlackRedZoom` modules preserve canonical serialization parity and exact wrap/unwrap & Laurent-shift round-trips at `QTT 0`:
+The `FinScBox.MultisetCodec` and `FinScBox.RecBox` modules preserve canonical serialization parity and exact wrap/unwrap & structural shift round-trips at `QTT 0`:
 
 ```idris
 public export
@@ -57,18 +57,10 @@ public export
 prfBoxCoreCodecRoundTrip = Refl
 
 public export
-0 prfBoxCoreZoomSpaceRoundTrip :
-  (zoomSpace (redShift 1) (zoomSpace (blackShift 1) FinScBox.BlackRedZoom.sampleUnitPairRecBox)
-   == FinScBox.BlackRedZoom.sampleUnitPairRecBox) = True
-prfBoxCoreZoomSpaceRoundTrip = Refl
-
-public export
-0 prfBoxCoreExternalLensNonPerturbing :
-  FinScBox.Lenses.applyExternalLens
-    (FinScBox.Lenses.zoomedRecBoxLens (blackShift 1) FinScBox.RecBox.emptyRecBox (\m => m))
-    FinScBox.BlackRedZoom.sampleUnitPairRecBox
-  = zoomSpace (blackShift 1) FinScBox.BlackRedZoom.sampleUnitPairRecBox
-prfBoxCoreExternalLensNonPerturbing = prfExternalLensSpaceZoomMatches
+0 prfBoxCoreShiftDepthRoundTrip :
+  (shiftDepthRecBox (redShift 1) (shiftDepthRecBox (blackShift 1) FinScBox.RecBox.sampleUnitPairRecBox)
+   == FinScBox.RecBox.sampleUnitPairRecBox) = True
+prfBoxCoreShiftDepthRoundTrip = Refl
 
 public export
 0 prfBoxCoreTdivPosAndOdd :
@@ -289,54 +281,42 @@ public export
   (let axM = FinScBox.Box.setBox (FinScBox.RecBox.scalarKeyRecBox 2) OneBit
                (FinScBox.Box.singletonBox (FinScBox.RecBox.scalarKeyRecBox 1) OneBit)
        uM  = the (Box BoxInt (RecBox BoxInt)) (FinScBox.Box.unitStencilBox id axM)
-       ch  = FinScBox.Views.splitChannels FinScBox.BlackRedZoom.sampleUnitPairRecBox
+       ch  = FinScBox.Views.splitChannels FinScBox.RecBox.sampleUnitPairRecBox
        out = FinScBox.RecBox.outerRecBox (FinScBox.RecBox.scalarKeyRecBox 2) (FinScBox.RecBox.scalarKeyRecBox 3)
    in (FinScBox.Box.totalMassBox uM == MkBoxInt 4) &&
       FinScBox.Views.disjointDualSupports ch &&
-      (FinScBox.Views.interactChannels ch == FinScBox.BlackRedZoom.sampleUnitPairRecBox) &&
+      (FinScBox.Views.interactChannels ch == FinScBox.RecBox.sampleUnitPairRecBox) &&
       (FinScBox.RecBox.totalMassRecBox out == MkBoxInt 6)) = True
 prfBoxCoreConsolidatedAlgebra = Refl
 
 public export
-runPaceCycle : Nat -> BoxInt -> BoxInt -> BoxInt -> (Nat, Nat, BoxInt)
-runPaceCycle = paceStreamSteps
-
-public export
-0 prfBoxCorePaceStreamLaws :
-  (paceStreamStep 7 0 (MkBoxInt 0) == (StreamYield (), MkBoxInt 0) &&
-   paceStreamStep 0 99 (MkBoxInt 5) == (StreamYield (), MkBoxInt 0) &&
-   fst (paceStreamStep 2 3 (MkBoxInt 0)) == StreamSkip &&
-   runPaceCycle 5 2 3 (MkBoxInt 0) == (2, 3, MkBoxInt 0) &&
-   runPaceCycle 5 3 2 (MkBoxInt 0) == (3, 2, MkBoxInt 0) &&
-   runPaceCycle 8 7 1 (MkBoxInt 0) == (7, 1, MkBoxInt 0) &&
-   paceStreamStep 4 0 (MkBoxInt (-9)) == (StreamYield (), MkBoxInt 0)) = True
-prfBoxCorePaceStreamLaws = Refl
-
-public export
-0 prfBoxCoreGohSpreadPolyAlgebra :
-  (let z2   = FinScBox.SpreadPoly.spreadZ 2
-       z4   = FinScBox.SpreadPoly.spreadZ 4
-       psi4 = FinScBox.SpreadPoly.divExactPoly z4 z2
-       px   = FinScBox.SpreadPoly.polyX
+0 prfBoxCorePolyNumberAlgebra :
+  (let px   = FinScBox.PolyNumber.polyX
+       p2   = 4 * px - px * px
+       p4   = FinScBox.PolyNumber.evalPolyAt p2 p2
+       q2   = FinScBox.PolyNumber.divExactPoly p4 p2
        px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
-   in (psi4 == (px - 2) * (px - 2)) &&
-      (FinScBox.SpreadPoly.gohPsiFactor 2 == 4 - px) &&
-      (z2 * psi4 == z4) &&
-      (FinScBox.SpreadPoly.evalPolyAt z2 z2 == z4) &&
-      (FinScBox.RecBox.caretRecBox z2 px2 == 4 * px2 - px2 * px2)) = True
-prfBoxCoreGohSpreadPolyAlgebra = Refl
+   in FinScBox.PolyNumber.isPolyNumber px &&
+      FinScBox.PolyNumber.isPolyNumber p2 &&
+      not (FinScBox.PolyNumber.isPolyNumber FinScBox.RecBox.sampleUnitPairRecBox) &&
+      not (FinScBox.PolyNumber.isPolyNumber (FinScBox.RecBox.wrapRecBox px)) &&
+      (FinScBox.PolyNumber.derivePoly p2 == 4 - 2 * px) &&
+      (p2 * q2 == p4) &&
+      (FinScBox.PolyNumber.evalHomogPoly 2 p2 2 3 == 20) &&
+      (FinScBox.RecBox.caretRecBox p2 px2 == 4 * px2 - px2 * px2)) = True
+prfBoxCorePolyNumberAlgebra = Refl
 
 public export
 0 prfRecBoxSupportIdempotent :
-  let z2 : RecBox BoxInt
-      z2 = FinScBox.SpreadPoly.spreadZ 2
+  let p2 : PolyNumber
+      p2 = 4 * FinScBox.PolyNumber.polyX - FinScBox.PolyNumber.polyX * FinScBox.PolyNumber.polyX
       s2 : RecBox BoxInt
-      s2 = FinScBox.RecBox.castSupportRecBox z2
-      px = FinScBox.SpreadPoly.polyX
+      s2 = FinScBox.RecBox.castSupportRecBox p2
+      px = FinScBox.PolyNumber.polyX
   in ((the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox)) ==
          FinScBox.RecBox.emptyRecBox) &&
       (FinScBox.RecBox.castSupportRecBox s2 == s2) &&
-      (FinScBox.RecBox.castSupportRecBox (FinScBox.RecBox.negateRecBox z2) == s2) &&
+      (FinScBox.RecBox.castSupportRecBox (FinScBox.RecBox.negateRecBox p2) == s2) &&
       (the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (3 * px - 5 * px * px)) ==
          FinScBox.RecBox.castSupportRecBox (px + px * px))) = True
 prfRecBoxSupportIdempotent = Refl
@@ -345,7 +325,7 @@ public export
 0 prfStreamPeelWorkLaws :
   (let k1  = FinScBox.RecBox.scalarKeyRecBox 1
        nk1 = FinScBox.RecBox.negateRecBox k1
-       smp = FinScBox.BlackRedZoom.sampleUnitPairRecBox
+       smp = FinScBox.RecBox.sampleUnitPairRecBox
    in (FinScBox.Views.streamPeelWorkRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox) ==
          FinScBox.Views.mkStreamWorkReport 0 0 0) &&
       (FinScBox.Views.fastPeelWorkRecBox smp ==
@@ -359,7 +339,7 @@ public export
   (let sbPos  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox PosBit
        sbNeg  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox NegBit
        mbOne  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox OneBit
-       z2     = FinScBox.SpreadPoly.spreadZ 2
+       z2     = 4 * FinScBox.PolyNumber.polyX - FinScBox.PolyNumber.polyX * FinScBox.PolyNumber.polyX
        mbRel  = the (RecBox MultisetBit) (FinScBox.RecBox.castSupportRecBox z2)
        g7     = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        a      = (ZeroZ, ZeroZ)
@@ -394,7 +374,7 @@ public export
 0 prfSterlingBoxCompliance :
   (let k1  = FinScBox.RecBox.scalarKeyRecBox 1
        nk1 = FinScBox.RecBox.negateRecBox k1
-       smp = FinScBox.BlackRedZoom.sampleUnitPairRecBox
+       smp = FinScBox.RecBox.sampleUnitPairRecBox
        mOk = FinScBox.Box.setMirroredEdge id (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
        mBd = the (Box (Box BoxInt Nat) Nat)
                (FinScBox.Box.singletonBox (the Nat 2)
@@ -417,9 +397,9 @@ prfSterlingBoxCompliance = Refl
 
 ---
 
-## 9. Streaming Peel-Work Ordering, Codec Parity & `BlackRedZoom` Invertibility
+## 9. Streaming Peel-Work Ordering, Codec Parity & Structural Shift Invertibility
 
-Domain-free canonical multisets of increasing complexity (`[] < unitPair < triadA < denseTriad`, where `triadA = {1:2, 2:2, 3:-1}`, `triadB = {1:2, 2:-1, 3:-1}`, `denseTriad = 10 * triadA`) verify strict streaming peel-work monotonicity, exact `Show == renderRecBox == decodeCanonicalRecBox` codec round-tripping, complete `[M, -M] -> []` stream-merge annihilation, and exact `zoomSpace` / `zoomTime` invertibility:
+Domain-free canonical multisets of increasing complexity (`[] < unitPair < triadA < denseTriad`, where `triadA = {1:2, 2:2, 3:-1}`, `triadB = {1:2, 2:-1, 3:-1}`, `denseTriad = 10 * triadA`) verify strict streaming peel-work monotonicity, exact `Show == renderRecBox == decodeCanonicalRecBox` codec round-tripping, complete `[M, -M] -> []` stream-merge annihilation, and exact `shiftDepthRecBox` / `shiftKeysRecBox` invertibility:
 
 ```idris
 public export
@@ -469,10 +449,10 @@ checkBoxCodecAndZoomSuite =
       annihOk    = swResidualL1 annih == 0 && swAnnihilations annih == 2
       shiftZero  = blackShift 1 + redShift 1
       zoomOk     =
-        (zoomTime (redShift 1) (zoomTime (blackShift 1) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
-        (zoomTime shiftZero sampleUnitPairRecBox == sampleUnitPairRecBox) &&
-        (zoomSpace (redShift 1) (zoomSpace (blackShift 1) boxTriadA) == boxTriadA) &&
-        (zoomSpace shiftZero boxTriadA == boxTriadA)
+        (shiftKeysRecBox (redShift 1) (shiftKeysRecBox (blackShift 1) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
+        (shiftKeysRecBox shiftZero sampleUnitPairRecBox == sampleUnitPairRecBox) &&
+        (shiftDepthRecBox (redShift 1) (shiftDepthRecBox (blackShift 1) boxTriadA) == boxTriadA) &&
+        (shiftDepthRecBox shiftZero boxTriadA == boxTriadA)
   in codecOk && workOk && annihOk && zoomOk
 
 public export

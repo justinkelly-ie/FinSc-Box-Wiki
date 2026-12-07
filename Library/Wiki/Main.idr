@@ -21,7 +21,7 @@ main = do
       putStrLn "========================================================"
       putStrLn "  [FinSc-Box] Core Foundation & Sterling Definitions: compile-time QTT 0 Refl proofs verified."
       let p1 = checkBoxCodecAndZoomSuite
-      putStrLn ("  [BoxCoreSpec] Codec round-trip, peel-work ordering & BlackRedZoom identities: " ++ show p1)
+      putStrLn ("  [BoxCoreSpec] Codec round-trip, peel-work ordering & structural shift identities: " ++ show p1)
       p2 <- auditBoxProperties
       if p1 && p2
         then putStrLn "✨ ALL FINSC-BOX SPECIFICATIONS & QUICKCHECK PASSED ✨"

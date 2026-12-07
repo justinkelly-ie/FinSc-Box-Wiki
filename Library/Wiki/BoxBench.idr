@@ -154,7 +154,7 @@ runBoxBenchmarks = do
       mSpSym = mkSymLatticeSpace2 15 15        -- nested symmetric Space 2
       mPmSym = mkSymLatticePure2 10 10         -- nested symmetric (RecBox BoxInt)
       mGen80 = mkSparseGeneralNat 80           -- 80x80 banded nested Box
-      z12    = spreadZ 12
+      z12    = powNatNum (1 + 2 * polyX - polyX * polyX) 6
       hmBigA = foldBox setRecBox emptyRecBox bPmA
       hmBigB = setRecBox (mkSiteRecBox2 0 0) 999 hmBigA
 

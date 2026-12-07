@@ -58,8 +58,8 @@ prop_codecScalarRoundTrip n =
         Nothing => False)
 ```
 
-### Property 4: Black/Red Zoom Time & Space Exact Round-Trip
-For bounded Black/Red shifts $k \bmod 5$, opposite shifts annihilate to `[]` and both `zoomTime` and `zoomSpace` invert cleanly back to `sampleUnitPairRecBox`:
+### Property 4: Black/Red Structural Shift Round-Trip
+For bounded Black/Red shifts $k \bmod 5$, opposite shifts annihilate to `[]` and both `shiftKeysRecBox` and `shiftDepthRecBox` invert cleanly back to `sampleUnitPairRecBox`:
 
 ```idris
 public export
@@ -68,27 +68,29 @@ mod5 (S (S (S (S (S k))))) = mod5 k
 mod5 r                     = r
 
 public export
-prop_blackRedZoomRoundTrip : Nat -> Bool
-prop_blackRedZoomRoundTrip n =
+prop_blackRedShiftRoundTrip : Nat -> Bool
+prop_blackRedShiftRoundTrip n =
   let k = mod5 n
   in (unionRecBox (blackShift k) (redShift k) == emptyRecBox) &&
-     (zoomTime  (redShift k) (zoomTime  (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
-     (zoomSpace (redShift k) (zoomSpace (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox)
+     (shiftKeysRecBox  (redShift k) (shiftKeysRecBox  (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox) &&
+     (shiftDepthRecBox (redShift k) (shiftDepthRecBox (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox)
 ```
 
-### Property 5: Homogenized (RecBox BoxInt) Spread Polynomial Matches Exact Pythagorean Powers
-For any generator $m \ge 2$ and power $y \in \{1..5\}$, the $y$-th Pythagorean triple $(A_y, B_y, R_y) = (A_1 + i B_1)^y$ satisfies $A_y^2 + B_y^2 = R_y^2$ and $R_1^{2y} Z_y(4 B_1^2 / R_1^2) = 4 B_y^2$:
+### Property 5: `PolyNumber` Division & Evaluation Homomorphism
+For any integers $a, b$, the `PolyNumber` $P(x) = (x - a)(x - b)$ passes `isPolyNumber`, divides cleanly by $(x - a)$ via `divExactPoly`, and evaluates to $(q - a)(q - b)$ at any $q$:
 
 ```idris
 public export
-prop_spreadPolyPythPower : Integer -> Nat -> Bool
-prop_spreadPolyPythPower mRaw n =
-  let y                       = S (mod5 n)
-      m                       = MkBoxInt (if mRaw < 0 then 2 - mRaw else 2 + mRaw)
-      MkQuadraticTriple _ b1 r1  = pythPowerTriple 1 m
-      MkQuadraticTriple ay by ry = pythPowerTriple y m
-  in (ay * ay + by * by == ry * ry) &&
-     (evalHomogPoly y (spreadZ y) (4 * b1 * b1) (r1 * r1) == 4 * by * by)
+prop_polyNumberDivAndEval : Integer -> Integer -> Integer -> Bool
+prop_polyNumberDivAndEval a b q =
+  let px = polyX
+      fa = px - fromInteger a
+      fb = px - fromInteger b
+      p  = fa * fb
+      qb = MkBoxInt q
+  in isPolyNumber p &&
+     (divExactPoly p fa == fb) &&
+     (evalPolyAt p qb == (qb - MkBoxInt a) * (qb - MkBoxInt b))
 ```
 
 ## 2. Dynamic Execution Suite
@@ -101,13 +103,13 @@ auditBoxProperties = do
   let r1 = qc prop_boxIntNegCancel
   let r2 = qc3 prop_quadraticExchangeConserves
   let r3 = qc prop_codecScalarRoundTrip
-  let r4 = qc prop_blackRedZoomRoundTrip
-  let r5 = qc2 prop_spreadPolyPythPower
+  let r4 = qc prop_blackRedShiftRoundTrip
+  let r5 = qc3 prop_polyNumberDivAndEval
   let pass = (r1.pass == Just True) &&
              (r2.pass == Just True) &&
              (r3.pass == Just True) &&
              (r4.pass == Just True) &&
              (r5.pass == Just True)
-  putStrLn ("  - NegCancel, QuadraticExchangeConserves, CodecRoundTrip, BlackRedZoom, SpreadPolyPythPower (100 tests each) -> pass=" ++ show pass)
+  putStrLn ("  - NegCancel, QuadraticExchangeConserves, CodecRoundTrip, BlackRedShift, PolyNumberDivEval (100 tests each) -> pass=" ++ show pass)
   pure pass
 ```
