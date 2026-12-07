@@ -37,7 +37,7 @@ import FinScBox
 
 ## Compile-Time `QTT 0` Sterling Verification
 
-The checks below run during typechecking (`QTT 0`) and confirm recognition, tree-shape independence of `Eq (Box v k)`, rejection of ill-formed nested `Box`es and non-Pythagorean triples, and sensitivity of `Eq SolidifiedStream` to `remainingSteps`:
+The checks below run during typechecking (`QTT 0`) and confirm recognition, tree-shape independence of `Eq (Box v k)`, rejection of ill-formed nested `Box`es and non-Pythagorean triples:
 
 ```idris
 public export
