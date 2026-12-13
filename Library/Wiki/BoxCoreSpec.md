@@ -282,7 +282,7 @@ public export
                (FinScBox.Box.singletonBox (FinScBox.RecBox.scalarKeyRecBox 1) OneBit)
        uM  = the (Box BoxInt (RecBox BoxInt)) (FinScBox.Box.unitStencilBox id axM)
        ch  = FinScBox.Views.splitChannels FinScBox.RecBox.sampleUnitPairRecBox
-       out = FinScBox.RecBox.outerRecBox (FinScBox.RecBox.scalarKeyRecBox 2) (FinScBox.RecBox.scalarKeyRecBox 3)
+       out = FinScBox.RecBox.scalarKeyRecBox 2 >< FinScBox.RecBox.scalarKeyRecBox 3
    in (FinScBox.Box.totalMassBox uM == MkBoxInt 4) &&
       FinScBox.Views.disjointDualSupports ch &&
       (FinScBox.Views.interactChannels ch == FinScBox.RecBox.sampleUnitPairRecBox) &&
@@ -361,7 +361,7 @@ public export
       (mClp == mOff) &&
       (FinScBox.NestedBox.lookupNestedBox a b mOff == MkBoxInt (-8)) &&
       ((FinScBox.Interfaces.combine v3 (FinScBox.Interfaces.inverse v3)) == FinScBox.Interfaces.origin {k = Space 3}) &&
-      (FinScBox.Interfaces.indexSpace (FS FZ) (FinScBox.Interfaces.unitSpace {n = 3} (FS FZ)) == PosZ 0)) = True
+      (FinScBox.Coord.indexSpace (FS FZ) (FinScBox.Coord.unitSpace {n = 3} (FS FZ)) == PosZ 0)) = True
 prfCarrierBitsAndQuadraticMonoid = Refl
 
 public export
@@ -418,7 +418,7 @@ boxTriadB =
 
 public export
 boxDenseTriad : RecBox BoxInt
-boxDenseTriad = scaleRecBox (MkBoxInt 10) boxTriadA
+boxDenseTriad = scaleM (MkBoxInt 10) boxTriadA
 
 public export
 checkBoxCodecAndZoomSuite : Bool
