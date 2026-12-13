@@ -1,3 +1,5 @@
+```idris
+
 module Wiki.BoxBench
 
 import Data.List
@@ -177,3 +179,4 @@ runBoxBenchmarks = do
   benchOp "17. RecBox compare (diff-1st 400-node) " 50  (\() => if hmBigA == hmBigB then 1 else 0)
   benchOp "18. RecBox mulRecBox (Z_12 * Z_12)     " 20  (\() => totalMassRecBox (z12 * z12))
   putStrLn "================================================================"
+```

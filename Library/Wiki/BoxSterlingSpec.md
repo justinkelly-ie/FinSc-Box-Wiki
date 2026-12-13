@@ -33,7 +33,6 @@ import FinScBox
 | `WorkChannel` / `StreamWorkReport`                    | `FinScBox.Views` — `WorkSteps \| WorkAnnih \| WorkResL1`, `Box BoxInt WorkChannel` | **Yes**                | Finite 3-constructor enum + canonical `Box`; inherits `Eq`, `Ord`, `Show`, `Semigroup`, `Monoid`.                                                                                                                                                                                                                                      |
 | `QuadraticPairResult`                                 | `FinScBox.QuadraticExchange` — `(valA, valB, valU : BoxInt)`                   | **Yes**                | Triple of `BoxInt` values; `Eq QuadraticPairResult`.                                                                                                                                                                                                                                                                                   |
 | `QuadraticTriple`                                     | `FinScBox.QuadraticExchange` — `(qtA, qtB, qtR : BoxInt)`                      | **Yes**                | **Recognition:** `isQuadraticTriple` (`qtR > 0 && qtA^2 + qtB^2 == qtR^2`). **Equality:** componentwise `Eq QuadraticTriple`.                                                                                                                                                                                                          |
-| `PureObservation uIn out`                             | `FinScBox.Interfaces` — linear `1 uOut` witness with `0 same`                  | **No (Linear Handle)** | QTT `1` linear non-interference wrapper certifying read-only inspection (`uOut = uIn`); equality applies to its extracted value `val : out`.                                                                                                                                                                                           |
 
 ## Compile-Time `QTT 0` Sterling Verification
 
@@ -70,6 +69,10 @@ public export
       isNothing (toPolyNumber pBad) &&
       isCanonicalDualChannels dc &&
       (interactChannels dc == smp) &&
+      (scaleM (MkBoxInt 2) dc == splitChannels (scaleM (MkBoxInt 2) smp)) &&
+      ((dc <.> dc) == MkBoxInt 2) &&
+      (peelQuantum PosBit == Just (Left ZeroBit)) &&
+      (peelQuantum OneBit == Just (Left EmptyBit)) &&
       (viewAsAntiBox smp == viewAsAntiBox smp) &&
       (pushLeftBox bOrder1 BZNil == pushLeftBox bOrder1 BZNil)) = True
 prfBoxSterlingSuite = Refl
