@@ -96,9 +96,9 @@ prfBoxCoreIntegralDivMod = Refl
 
 public export
 0 prfBoxCoreAntisymEdgeZeroSum :
-  (let e = FinScBox.Box.setMirroredEdge negWeight (the (Space 1) [1]) [2] (MkBoxInt 9) BoxLeaf
-   in (FinScBox.Box.totalMassBox (FinScBox.Box.contractRNested e) == MkBoxInt 0) &&
-      FinScBox.Box.isAntisymNested e) = True
+  (let e = FinScBox.NestedBox.setMirroredEdge negWeight (the (Space 1) [1]) [2] (MkBoxInt 9) BoxLeaf
+   in (FinScBox.Box.totalMassBox (FinScBox.NestedBox.contractRNested e) == MkBoxInt 0) &&
+      FinScBox.NestedBox.isAntisymNested e) = True
 prfBoxCoreAntisymEdgeZeroSum = Refl
 
 public export
@@ -135,13 +135,13 @@ prfBoxCoreRdivPosBox = Refl
 public export
 0 prfBoxCoreActNestedR :
   (let m = the (Box (Box BoxInt (Fin 2)) (Fin 2))
-             (FinScBox.Box.fromListNestedBox
+             (FinScBox.NestedBox.fromListNestedBox
                 [ (FZ, FZ, MkBoxInt 2)
                 , (FZ, FS FZ, MkBoxInt (-3))
                 , (FS FZ, FZ, MkBoxInt 5)
                 ])
        v = the (Box BoxInt (Fin 2)) (FinScBox.Box.setBox (FS FZ) (MkBoxInt 4) (FinScBox.Box.singletonBox FZ (MkBoxInt 10)))
-       r = FinScBox.Box.actNestedR m v
+       r = FinScBox.NestedBox.actNestedR m v
    in (FinScBox.Box.lookupBox FZ r == MkBoxInt 8) &&
       (FinScBox.Box.lookupBox (FS FZ) r == MkBoxInt 50)) = True
 prfBoxCoreActNestedR = Refl
@@ -344,10 +344,10 @@ public export
        g7     = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        a      = (ZeroZ, ZeroZ)
        b      = (PosZ 0, ZeroZ)
-       mDa    = FinScBox.Box.setMirroredEdge FinScBox.Interfaces.negWeight a a (MkBoxInt 6)
-                  (FinScBox.Box.setMirroredEdge FinScBox.Interfaces.negWeight b a (MkBoxInt 8) BoxLeaf)
-       mOff   = FinScBox.Box.offDiagNested mDa
-       mClp   = FinScBox.Box.mapPruneNestedBox
+       mDa    = FinScBox.NestedBox.setMirroredEdge FinScBox.Interfaces.negWeight a a (MkBoxInt 6)
+                  (FinScBox.NestedBox.setMirroredEdge FinScBox.Interfaces.negWeight b a (MkBoxInt 8) BoxLeaf)
+       mOff   = FinScBox.NestedBox.offDiagNested mDa
+       mClp   = FinScBox.NestedBox.mapPruneNestedBox
                   (\w => if w == MkBoxInt 6 then MkBoxInt 0 else w) mDa
        v3     = the (Space 3) [3, -2, 1]
    in ((sbPos <+> sbNeg) == FinScBox.RecBox.emptyRecBox) &&
@@ -357,9 +357,9 @@ public export
       (FinScBox.Views.fastPeelWorkRecBox mbRel == FinScBox.Views.swWorkSteps (FinScBox.Views.streamPeelWorkRecBox mbRel)) &&
       ((neutral <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 1 (MkBoxInt 7)) &&
       ((g7 <+> g7) == FinScBox.QuadraticExchange.pythPowerTriple 2 (MkBoxInt 7)) &&
-      FinScBox.Box.isAntisymNested mOff &&
+      FinScBox.NestedBox.isAntisymNested mOff &&
       (mClp == mOff) &&
-      (FinScBox.Box.lookupNestedBox a b mOff == MkBoxInt (-8)) &&
+      (FinScBox.NestedBox.lookupNestedBox a b mOff == MkBoxInt (-8)) &&
       ((FinScBox.Interfaces.combine v3 (FinScBox.Interfaces.inverse v3)) == FinScBox.Interfaces.origin {k = Space 3}) &&
       (FinScBox.Interfaces.indexSpace (FS FZ) (FinScBox.Interfaces.unitSpace {n = 3} (FS FZ)) == PosZ 0)) = True
 prfCarrierBitsAndQuadraticMonoid = Refl
@@ -375,15 +375,15 @@ public export
   (let k1  = FinScBox.RecBox.scalarKeyRecBox 1
        nk1 = FinScBox.RecBox.negateRecBox k1
        smp = FinScBox.RecBox.sampleUnitPairRecBox
-       mOk = FinScBox.Box.setMirroredEdge id (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
+       mOk = FinScBox.NestedBox.setMirroredEdge id (the Nat 2) (the Nat 1) (MkBoxInt 5) BoxLeaf
        mBd = the (Box (Box BoxInt Nat) Nat)
                (FinScBox.Box.singletonBox (the Nat 2)
                   (BoxNode 1 BoxLeaf (the Nat 1) (MkBoxInt 0) BoxLeaf))
        g7  = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        tBd = MkQuadraticTriple 1 2 3
        dc  = FinScBox.Views.splitChannels smp
-   in FinScBox.Box.isCanonicalNestedBox mOk &&
-      not (FinScBox.Box.isCanonicalNestedBox mBd) &&
+   in FinScBox.NestedBox.isCanonicalNestedBox mOk &&
+      not (FinScBox.NestedBox.isCanonicalNestedBox mBd) &&
       FinScBox.QuadraticExchange.isQuadraticTriple g7 &&
       not (FinScBox.QuadraticExchange.isQuadraticTriple tBd) &&
       (FinScBox.Views.viewAsAntiBox k1 == FinScBox.Views.viewAsAntiBox k1) &&
