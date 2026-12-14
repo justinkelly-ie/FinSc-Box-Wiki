@@ -116,10 +116,7 @@ prfBoxCoreUnitAxes2D = Refl
 
 public export
 0 prfBoxCoreExchangeQuadratic7 :
-  (let r  = FinScBox.QuadraticExchange.exchangeQuadratic 7 100 (-43) 80
-       a1 = r.valA
-       b1 = r.valB
-       u1 = r.valU
+  (let (a1, b1, u1) = FinScBox.QuadraticExchange.exchangeQuadratic 7 100 (-43) 80
        e0 = 2 * (100 * 100 + (-43) * (-43)) + 80 * 80
        e1 = 2 * (a1 * a1 + b1 * b1) + u1 * u1
    in (a1 + b1 == 57) && (e1 <= e0)) = True
@@ -148,11 +145,11 @@ prfBoxCoreActNestedR = Refl
 
 public export
 0 prfBoxCoreExchangeQuadraticSymmetry :
-  (let rPos = FinScBox.QuadraticExchange.exchangeQuadratic (MkBoxInt 7) (MkBoxInt 100) (MkBoxInt (-43)) (MkBoxInt 80)
-       rNeg = FinScBox.QuadraticExchange.exchangeQuadratic (MkBoxInt 7) (MkBoxInt (-100)) (MkBoxInt 43) (MkBoxInt (-80))
-   in (rNeg.valA == negBox rPos.valA) &&
-      (rNeg.valB == negBox rPos.valB) &&
-      (rNeg.valU == negBox rPos.valU)) = True
+  (let (pA1, pB1, pU1) = FinScBox.QuadraticExchange.exchangeQuadratic (MkBoxInt 7) (MkBoxInt 100) (MkBoxInt (-43)) (MkBoxInt 80)
+       (nA1, nB1, nU1) = FinScBox.QuadraticExchange.exchangeQuadratic (MkBoxInt 7) (MkBoxInt (-100)) (MkBoxInt 43) (MkBoxInt (-80))
+   in (nA1 == negBox pA1) &&
+      (nB1 == negBox pB1) &&
+      (nU1 == negBox pU1)) = True
 prfBoxCoreExchangeQuadraticSymmetry = Refl
 
 public export

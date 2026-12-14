@@ -35,11 +35,11 @@ prop_quadraticExchangeConserves pA pB u =
   let pAB = MkBoxInt pA
       pBB = MkBoxInt pB
       uB  = MkBoxInt u
-      m   = 2 + abs (pAB + pBB)
-      r   = exchangeQuadratic m pAB pBB uB
-      q0  = 2 * (pAB * pAB + pBB * pBB) + uB * uB
-      q1  = 2 * (r.valA * r.valA + r.valB * r.valB) + r.valU * r.valU
-  in (r.valA + r.valB == pAB + pBB) && (q1 <= q0)
+      m            = 2 + abs (pAB + pBB)
+      (vA, vB, vU) = exchangeQuadratic m pAB pBB uB
+      q0           = 2 * (pAB * pAB + pBB * pBB) + uB * uB
+      q1           = 2 * (vA * vA + vB * vB) + vU * vU
+  in (vA + vB == pAB + pBB) && (q1 <= q0)
 ```
 
 ### Property 3: Canonical Multiset Codec Parity & Round-Trip
