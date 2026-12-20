@@ -76,7 +76,7 @@ prop_blackRedShiftRoundTrip n =
      (shiftDepthRecBox (redShift k) (shiftDepthRecBox (blackShift k) sampleUnitPairRecBox) == sampleUnitPairRecBox)
 ```
 
-### Property 5: `PolyNumber` Division & Evaluation Homomorphism
+### Property 5: `PolyNumber` Division & Evaluation Ring Law
 For any integers $a, b$, the `PolyNumber` $P(x) = (x - a)(x - b)$ passes `isPolyNumber`, divides cleanly by $(x - a)$ via `divExactPoly`, and evaluates to $(q - a)(q - b)$ at any $q$:
 
 ```idris
