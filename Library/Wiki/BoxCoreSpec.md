@@ -246,6 +246,9 @@ checkNestedCaretAndDihedron =
                 (fromListNestedBox [(f0, f0, 3), (f0, f1, 2), (f1, f0, -5), (f1, f1, 7)])
       m2Off = snd (partitionDiagOffNested m2)
       m2Sq  = composeNested m2Off m2Off
+      x0    = polyVar {n = 2} FZ
+      x1    = polyVar {n = 2} (FS FZ)
+      offP  = fromListNestedBox [(f0, f1, x0), (f1, f0, x1)]
   in (k1 >< k2 /= k2 >< k1) &&
      (vP * vM == 1) &&
      (fst lcNu == 1) &&
@@ -253,6 +256,8 @@ checkNestedCaretAndDihedron =
      (fst lcTm == emptyRecBox) &&
      (snd lcTm == wrapRecBox (3 * polyX * polyX)) &&
      (det m2 == MkBoxInt 31) &&
+     (det offP == negate (x0 * x1)) &&
+     (snd (partitionDiagOffNested (composeNested offP offP)) == BoxLeaf) &&
      (detOn (setBox a OneBit (singletonBox b OneBit)) (diagEmbedNested (fromListBox [(a, MkBoxInt 3), (b, MkBoxInt 5)])) == MkBoxInt 15) &&
      (snd (partitionDiagOffNested m2Sq) == BoxLeaf)
   where
@@ -299,7 +304,7 @@ public export
       not (FinScBox.PolyNumber.isPolyNumber (FinScBox.RecBox.wrapRecBox px)) &&
       (FinScBox.PolyNumber.derivePoly p2 == 4 - 2 * px) &&
       (p2 * q2 == p4) &&
-      (FinScBox.PolyNumber.evalHomogPoly 2 p2 2 3 == 20) &&
+      (FinScBox.PolyNumber.evalHomogPoly 2 p2 (MkBoxInt 2) (MkBoxInt 3) == MkBoxInt 20) &&
       (FinScBox.RecBox.caretRecBox p2 px2 == 4 * px2 - px2 * px2)) = True
 prfBoxCorePolyNumberAlgebra = Refl
 
