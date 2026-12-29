@@ -30,7 +30,8 @@ import FinScBox
 | `SupportStats`                                          | `FinScBox.RecBox` — `Box BoxInt (Fin 3)` (`0 = nnz`, `1 = mass`, `2 = maxDeg`) | **Yes**                | Canonical `Fin 3`-indexed `Box`; inherits `Eq`, `Ord`, `Show`, `Semigroup`, `Monoid`. |
 | `AntiBoxView c`                                       | `FinScBox.Views` — `EmptyVacuum \| PopBlackBox \| PopRedBox`                   | **Yes**                | Tagged view over `RecBox c`; `MultisetWeight c => Eq (AntiBoxView c)`.                                                                                                                                                                                                                                                                 |
 | `DualChannelView c`                                   | `FinScBox.Views` — `Box (RecBox c) SignedBit`                          | **Yes**                | **Recognition:** `isCanonicalDualChannels` (canonical + absent `ZeroBit` + `disjointDualSupports`). **Equality:** derived from `Box` (`Eq (DualChannelView c)`).                                                                                                                                                                      |
-| `StreamWorkReport`                                      | `FinScBox.Views` — `Box BoxInt (Fin 3)` (`0 = steps`, `1 = annih`, `2 = resL1`) | **Yes**                | Canonical `Fin 3`-indexed `Box`; inherits `Eq`, `Ord`, `Show`, `Semigroup`, `Monoid`. |
+| `StreamWorkReport`                                      | `FinScBox.Views` — `Box BoxInt (Fin 3)` (`0 = nnz/steps`, `1 = annih`, `2 = resL1`) | **Yes**                | Canonical `Fin 3`-indexed `Box`; inherits `Eq`, `Ord`, `Show`, `Semigroup`, `Monoid`. |
+| `PureObservation uIn out`                             | `FinScBox.Views` — linear `1 uOut` witness with `0 same : uOut = uIn`          | **No (Linear Handle)** | QTT `1` linear non-interference wrapper (`observePure`) certifying read-only inspection without `Control.App`; equality applies to `val : out`. |
 | `QuadraticPairResult`                                 | `FinScBox.QuadraticExchange` — `(BoxInt, BoxInt, BoxInt)` tuple alias           | **Yes**                | Triple of `BoxInt` values; inherits tuple `Eq`, `Ord`, and `Show`.                                                                                                                                                                                                                                                                     |
 | `QuadraticTriple`                                     | `FinScBox.QuadraticExchange` — `(qtA, qtB, qtR : BoxInt)`                      | **Yes**                | **Recognition:** `isQuadraticTriple` (`qtR > 0 && qtA^2 + qtB^2 == qtR^2`). **Equality:** componentwise `Eq QuadraticTriple`.                                                                                                                                                                                                          |
 
@@ -74,6 +75,7 @@ public export
       (peelQuantum PosBit == Just (Left ZeroBit)) &&
       (peelQuantum OneBit == Just (Left EmptyBit)) &&
       (viewAsAntiBox smp == viewAsAntiBox smp) &&
+      (case observePure totalMassRecBox smp of MkPureObs _ v _ => v == totalMassRecBox smp) &&
       (pushLeftBox bOrder1 BZNil == pushLeftBox bOrder1 BZNil)) = True
 prfBoxSterlingSuite = Refl
 ```
