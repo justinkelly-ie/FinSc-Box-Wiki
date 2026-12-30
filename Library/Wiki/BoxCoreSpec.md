@@ -234,12 +234,12 @@ checkNestedLinearAndPart =
 public export
 checkNestedCaretAndDihedron : Bool
 checkNestedCaretAndDihedron =
-  let k1    = polyX
+  let k1    = wrapRecBox (scalarKeyRecBox 1)
       k2    = wrapRecBox (scalarKeyRecBox 2)
-      vP    = polyX
+      vP    = k1
       vM    = scaleChildrenRecBox (-1) vP
-      lcNu  = caretNestedRecBox (wrapRecBox (polyX + polyX)) (wrapRecBox (polyX - polyX))
-      lcTm  = caretNestedRecBox (wrapRecBox (3 * polyX)) (wrapRecBox polyX)
+      lcNu  = caretNestedRecBox (wrapRecBox (k1 + k1)) (wrapRecBox (k1 - k1))
+      lcTm  = caretNestedRecBox (wrapRecBox (3 * k1)) (wrapRecBox k1)
       f0    = the (Fin 2) FZ
       f1    = the (Fin 2) (FS FZ)
       m2    = the (Box (Box BoxInt (Fin 2)) (Fin 2))
@@ -254,7 +254,7 @@ checkNestedCaretAndDihedron =
      (fst lcNu == 1) &&
      (snd lcNu == emptyRecBox) &&
      (fst lcTm == emptyRecBox) &&
-     (snd lcTm == wrapRecBox (3 * polyX * polyX)) &&
+     (snd lcTm == wrapRecBox (3 * k1 * k1)) &&
      (det m2 == MkBoxInt 31) &&
      (det offP == negate (x0 * x1)) &&
      (snd (partitionDiagOffNested (composeNested offP offP)) == BoxLeaf) &&
@@ -297,30 +297,31 @@ public export
        p2   = 4 * px - px * px
        p4   = FinScBox.PolyNumber.evalPolyAt p2 p2
        q2   = FinScBox.PolyNumber.divExactPoly p4 p2
+       pBad = BoxNode 1 BoxLeaf (the Nat 1) (MkBoxInt 0) BoxLeaf
+       rx   = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 1)
+       r2   = 4 * rx - rx * rx
        px2  = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 2)
    in FinScBox.PolyNumber.isPolyNumber px &&
       FinScBox.PolyNumber.isPolyNumber p2 &&
-      not (FinScBox.PolyNumber.isPolyNumber FinScBox.RecBox.sampleUnitPairRecBox) &&
-      not (FinScBox.PolyNumber.isPolyNumber (FinScBox.RecBox.wrapRecBox px)) &&
+      not (FinScBox.PolyNumber.isPolyNumber pBad) &&
       (FinScBox.PolyNumber.derivePoly p2 == 4 - 2 * px) &&
       (p2 * q2 == p4) &&
       (FinScBox.PolyNumber.evalHomogPoly 2 p2 (MkBoxInt 2) (MkBoxInt 3) == MkBoxInt 20) &&
-      (FinScBox.RecBox.caretRecBox p2 px2 == 4 * px2 - px2 * px2)) = True
+      (FinScBox.Box.mapBox (2 *) p2 == 4 * px * px - px * px * px * px) &&
+      (FinScBox.RecBox.caretRecBox r2 px2 == 4 * px2 - px2 * px2)) = True
 prfBoxCorePolyNumberAlgebra = Refl
 
 public export
 0 prfRecBoxSupportIdempotent :
-  let p2 : PolyNumber
-      p2 = 4 * FinScBox.PolyNumber.polyX - FinScBox.PolyNumber.polyX * FinScBox.PolyNumber.polyX
-      s2 : RecBox BoxInt
-      s2 = FinScBox.RecBox.castSupportRecBox p2
-      px = FinScBox.PolyNumber.polyX
-  in ((the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox)) ==
-         FinScBox.RecBox.emptyRecBox) &&
-      (FinScBox.RecBox.castSupportRecBox s2 == s2) &&
-      (FinScBox.RecBox.castSupportRecBox (FinScBox.RecBox.negateRecBox p2) == s2) &&
-      (the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (3 * px - 5 * px * px)) ==
-         FinScBox.RecBox.castSupportRecBox (px + px * px))) = True
+  (let rx = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 1)
+       p2 = the (RecBox BoxInt) (4 * rx - rx * rx)
+       s2 = the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox p2)
+   in ((the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (the (RecBox BoxInt) FinScBox.RecBox.emptyRecBox)) ==
+          FinScBox.RecBox.emptyRecBox) &&
+       (FinScBox.RecBox.castSupportRecBox s2 == s2) &&
+       (FinScBox.RecBox.castSupportRecBox (FinScBox.RecBox.negateRecBox p2) == s2) &&
+       (the (RecBox BoxInt) (FinScBox.RecBox.castSupportRecBox (3 * rx - 5 * rx * rx)) ==
+          FinScBox.RecBox.castSupportRecBox (rx + rx * rx)))) = True
 prfRecBoxSupportIdempotent = Refl
 
 public export
@@ -341,7 +342,8 @@ public export
   (let sbPos  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox PosBit
        sbNeg  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox NegBit
        mbOne  = FinScBox.RecBox.singletonRecBox FinScBox.RecBox.emptyRecBox OneBit
-       z2     = 4 * FinScBox.PolyNumber.polyX - FinScBox.PolyNumber.polyX * FinScBox.PolyNumber.polyX
+       rx     = FinScBox.RecBox.wrapRecBox (FinScBox.RecBox.scalarKeyRecBox 1)
+       z2     = 4 * rx - rx * rx
        mbRel  = the (RecBox MultisetBit) (FinScBox.RecBox.castSupportRecBox z2)
        g7     = FinScBox.QuadraticExchange.pythGeneratorTriple (MkBoxInt 7)
        a      = (ZeroZ, ZeroZ)
